@@ -479,7 +479,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.9.0';
+const VERSION='1.9.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -624,7 +624,11 @@ const SITES=[
 function siteOf(url){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}catch(e){}const s=SITES.find(x=>x.re.test(h));return s||{k:'web',name:h||'Web',c:hue(h),i:'globe2'}}
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''}
 const linkOf=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[0].replace(/[).,]+$/,''):''};
-async function linkMeta(url,sg){const out={};
+async function linkMeta(url,sg){const out={},sk=siteOf(url).k;
+  if(sk==='spotify'){try{const j=await getJSON('https://open.spotify.com/oembed?url='+encodeURIComponent(url),sg);out.title=j.title;out.cover=j.thumbnail_url;out.creator='Spotify'}catch(e){}}
+  if(sk==='applemusic'){try{const u=new URL(url),id=u.searchParams.get('i')||(u.pathname.match(/(\d{6,})\/?$/)||[])[1];
+    if(id){const j=await jsonp('https://itunes.apple.com/lookup?id='+id,sg),r=(j.results||[])[0];if(r){out.title=r.trackName||r.collectionName;out.creator=r.artistName;out.cover=big(r.artworkUrl100)}}}catch(e){}}
+  if(out.title&&out.cover)return out;
   try{const j=await getJSON('https://noembed.com/embed?url='+encodeURIComponent(url),sg);if(j&&!j.error){out.title=j.title;out.creator=j.author_name;out.cover=j.thumbnail_url}}catch(e){}
   if(!out.title||!out.cover){try{const j=await getJSON('https://api.microlink.io/?url='+encodeURIComponent(url),sg),d=j&&j.data||{};
     out.title=out.title||d.title;out.creator=out.creator||d.author||d.publisher;out.cover=out.cover||(d.image&&d.image.url);out.summary=d.description}catch(e){}}
