@@ -302,7 +302,7 @@ body.editing .app{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.0.2';
+const VERSION='1.0.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -841,7 +841,7 @@ function openMenu(){
   const s=sheet(`<h3>nonotake</h3><p class="small">${t('about')}</p><p class="small" id="use"></p>
     <div class="lst"><button class="lrow" data-m="backup">${ic('share')}${t('backup')}</button><button class="lrow" data-m="restore">${ic('undo')}${t('restore')}</button></div>
     <div><p class="lab" style="margin-bottom:8px">${t('lang')}</p><div class="segs"><button data-l="en" aria-pressed="${LANG==='en'}">English</button><button data-l="tr" aria-pressed="${LANG==='tr'}">Türkçe</button></div></div>
-    <p class="small" style="opacity:.6">v${VERSION}</p>`);
+    <p class="small" style="opacity:.6">v${VERSION} · ${innerHeight}/${screen.height}/${getComputedStyle(document.documentElement).getPropertyValue('--fh')||'-'} · ${(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'safari'}</p>`);
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$('#use',s).textContent=t('used',{mb:((e.usage||0)/1048576).toFixed(1)})}).catch(()=>{});
   s.addEventListener('click',e=>{const l=e.target.closest('[data-l]');if(l){LANG=l.dataset.l;try{localStorage.setItem('nn-lang',LANG)}catch(x){}closeSheet(s);applyLang();render();return}
     const m=e.target.closest('[data-m]');if(!m)return;closeSheet(s);if(m.dataset.m==='backup')backup();else{const f=$('#restoreIn');f.value='';f.click()}});
@@ -865,7 +865,7 @@ function applyLang(){document.documentElement.lang=LANG;$('#q').placeholder=t('s
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
   render();
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
 </body>
 </html>
