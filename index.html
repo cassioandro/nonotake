@@ -514,7 +514,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.13.0';
+const VERSION='1.13.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -660,6 +660,13 @@ function siteOf(url){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}c
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''}
 const decodeHTML=x=>{const e=document.createElement('textarea');e.innerHTML=String(x||'');return e.value};
 const linkOf=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[0].replace(/[).,]+$/,''):''};
+const cleanDesc=s=>decodeHTML(String(s||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'')).replace(/https?:\/\/\S+/g,'').replace(/^[\s\-–—:|•]+$/gm,'').replace(/\n{2,}/g,'\n').trim();
+/* video descriptions: Piped mirrors first, then a reader proxy as fallback */
+const TO=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
+async function ytDesc(id){for(const h of['api.piped.private.coffee','pipedapi.ducks.party']){try{const j=await getJSON(`https://${h}/streams/${id}`,TO(6000));if(j&&j.description)return cleanDesc(j.description)}catch(e){}}
+  try{const t=await(await fetch('https://r.jina.ai/https://www.youtube.com/watch?v='+id,{headers:{'X-Return-Format':'html'},signal:TO(9000)})).text(),m=t.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/);if(m)return cleanDesc(JSON.parse('"'+m[1]+'"'))}catch(e){}return''}
+async function pageDesc(url){try{const t=await(await fetch('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'},signal:TO(9000)})).text();
+  const m=t.match(/<meta[^>]+(?:property|name)=["'](?:og:description|twitter:description|description)["'][^>]*content=["']([^"']+)/i)||t.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:description|twitter:description|description)["']/i);return m?cleanDesc(m[1]):''}catch(e){return''}}
 async function linkMeta(url,sg){const out={},sk=siteOf(url).k;
   if(sk==='spotify'){try{const j=await getJSON('https://open.spotify.com/oembed?url='+encodeURIComponent(url),sg);out.title=j.title;out.cover=j.thumbnail_url;out.creator='Spotify'}catch(e){}}
   if(sk==='ytmusic'){try{const j=await getJSON('https://noembed.com/embed?url='+encodeURIComponent(url.replace('music.youtube.com','www.youtube.com')),sg);
@@ -678,9 +685,11 @@ async function linkMeta(url,sg){const out={},sk=siteOf(url).k;
         out.title=decodeHTML(p.title).trim()||(ds?ds.split(/\n|(?<=[.!?])\s/)[0].slice(0,90):'')||out.title;out.creator=(p.pinner&&p.pinner.full_name)||out.creator}}catch(e){}}
     if(out.cover)return out}
   if(out.title&&out.cover&&out.summary)return out;
-  try{const j=await getJSON('https://noembed.com/embed?url='+encodeURIComponent(url),sg);if(j&&!j.error){out.title=j.title;out.creator=j.author_name;out.cover=j.thumbnail_url}}catch(e){}
+  try{const j=await getJSON('https://noembed.com/embed?url='+encodeURIComponent(url),sg);if(j&&!j.error){out.title=j.title;out.creator=j.author_name;out.cover=j.thumbnail_url;if(j.description&&!out.summary)out.summary=cleanDesc(j.description)}}catch(e){}
+  {const yid=ytId(url);if(yid&&!out.summary)out.summary=await ytDesc(yid)}
   if(!out.title||!out.cover||!out.summary){try{const j=await getJSON('https://api.microlink.io/?url='+encodeURIComponent(url),sg),d=j&&j.data||{};
     out.title=out.title||d.title;out.creator=out.creator||d.author||d.publisher;out.cover=out.cover||(d.image&&d.image.url);out.summary=out.summary||d.description}catch(e){}}
+  if(!out.summary)out.summary=await pageDesc(url);
   const id=ytId(url);if(id&&!out.cover)out.cover=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;return out}
 function stashURL(url){const st=siteOf(url),id=ytId(url);
   const n=newNote('link',{url,site:st.k,title:'',color:st.c,meta:{creator:'',cover:id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'',summary:''}});
@@ -1219,7 +1228,7 @@ async function playNote(n,el){if(!n||!el)return;const bl=n.blocks||[],a=bl.find(
   if(pv){el.dataset.src=pv;el.dataset.k='pv:'+n.id;return togglePlay(el)}
   const u=m.url||n.url;if(u)window.open(u,'_blank')}
 /* fetch missing link details once (e.g. a Pinterest link that only showed its address) */
-async function warmLinks(){for(const n of vis){const m=n.meta||(n.meta={});if(n.type!=='link'||m.lm2||(n.title&&m.cover&&m.summary&&(m.sq||siteOf(n.url).k!=='ytmusic')))continue;m.lm2=true;
+async function warmLinks(){for(const n of vis){const m=n.meta||(n.meta={});if(n.type!=='link'||m.lm3||(n.title&&m.cover&&m.summary&&(m.sq||siteOf(n.url).k!=='ytmusic')))continue;m.lm3=true;
   const r=await linkMeta(n.url).catch(()=>({}));if(r.sq){m.sq=1;m.cover=r.cover;m.preview=r.preview||m.preview}if(r.title&&!n.title)n.title=String(r.title).slice(0,200);if(r.creator&&!m.creator)m.creator=String(r.creator).slice(0,120);
   if(r.cover&&!m.cover)m.cover=httpsify(r.cover);if(r.summary&&!m.summary)m.summary=short(r.summary,400);save(n,true);if(r.title||r.cover||r.summary){if(ED&&ED.n===n)renderHead();else render(activeId)}}}
 /* look up song previews ahead of time, so a tap can play at once */
