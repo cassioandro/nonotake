@@ -121,6 +121,11 @@ body.editing .app{visibility:hidden}
 .vft div{min-width:0}
 .vft b{display:block;font:300 22px/1.15 'Inter Tight',sans-serif;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vft time{font-size:14px;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+/* quote blocks */
+.qbk{padding:6px 22px 4px 0}
+.qbk .qm2{display:block;font:500 54px/.6 Newsreader,Georgia,serif;opacity:.5;height:24px;margin-top:6px}
+.bq{margin:4px 0 2px;font:italic 500 20px/1.3 Newsreader,Georgia,serif}
+.bqb{margin:0 0 12px;font-size:14px;color:var(--mute)}
 /* stashed links */
 .lki{display:block;max-width:100%;max-height:46%;width:auto;margin:14px 0 2px;border-radius:14px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
 .lki.vid{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover}
@@ -257,7 +262,7 @@ body.editing .app{visibility:hidden}
 .hr{height:1px;background:var(--hair);margin:16px 0 18px}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
 .tbar{position:fixed;left:50%;bottom:calc(max(18px,var(--sb)) + var(--kb));transform:translateX(-50%);z-index:45;display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(30,28,27,.78);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 40px -14px rgba(0,0,0,.6);transition:bottom .15s}
-.tbar button{width:52px;height:48px;display:grid;place-items:center;border-radius:99px}
+.tbar button{width:48px;height:48px;display:grid;place-items:center;border-radius:99px}
 .tbar button:active{background:rgba(255,255,255,.14)}
 
 /* ---------- drawing ---------- */
@@ -349,15 +354,21 @@ body.editing .app{visibility:hidden}
 .tl.w .inf h4{--tf:15px}.tl.t .inf h4{--tf:14px}
 .tl .inf h4,.tl .back h4{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 /* live tiles: front and back faces slide past each other now and then */
-.tl .lv{position:absolute;left:0;right:0;top:0;height:200%;animation:peek var(--lt,11s) var(--ld,0s) infinite cubic-bezier(.6,0,.2,1)}
-.tl .lv>div{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden}
+.tl .lv{position:absolute;left:0;top:0;width:100%;height:200%;animation:peek var(--lt,11s) var(--ld,0s) infinite cubic-bezier(.6,0,.2,1)}
+.tl .lv>div{position:absolute;left:0;top:0;width:100%;height:50%;overflow:hidden}
 .tl .lv>div+div{top:50%}
+.tl .lv.xr{width:200%;height:100%;animation-name:peekR}
+.tl .lv.xr>div{width:50%;height:100%}.tl .lv.xr>div+div{top:0;left:50%}
+.tl .lv.xl{left:-100%;width:200%;height:100%;animation-name:peekL}
+.tl .lv.xl>div{width:50%;height:100%;left:50%}.tl .lv.xl>div+div{top:0;left:0}
 .tl .back{background:transparent;padding:10px 11px 60px}
 .tl .back .mt{font-size:12.5px;opacity:.85;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tl.t .back h4{--tf:15px}
 .tl .twv.ht{top:38px}
 .tl .back .stt,.tl .inf .stt{position:absolute;left:11px;bottom:30px;display:inline-block;white-space:nowrap;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.2)}
 @keyframes peek{0%,42%{transform:translateY(0)}50%,88%{transform:translateY(-50%)}96%,100%{transform:translateY(0)}}
+@keyframes peekR{0%,42%{transform:translateX(0)}50%,88%{transform:translateX(-50%)}96%,100%{transform:translateX(0)}}
+@keyframes peekL{0%,42%{transform:translateX(0)}50%,88%{transform:translateX(50%)}96%,100%{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.tl .lv{animation:none}}
 /* edit mode: hold a tile, then resize or drag it */
 .tv.edit .tl{animation:jig .26s ease-in-out infinite alternate}
@@ -497,7 +508,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.11.1';
+const VERSION='1.12.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -612,7 +623,7 @@ function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
 function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
 function matchF(n){if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
 function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return n.type===k&&(FL.s<0||(n.status|0)===FL.s)}
-function textOf(n){const m=n.meta||{};return[n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
+function textOf(n){const m=n.meta||{};return[n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='quote'?b.v+' '+(b.by||''):b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
 function visible(){const q=$('#q').value.trim().toLocaleLowerCase(LANG);return notes.filter(n=>matchF(n)&&(!q||textOf(n).includes(q)))}
 
 /* ---------- cards ---------- */
@@ -648,8 +659,9 @@ async function linkMeta(url,sg){const out={},sk=siteOf(url).k;
   if(sk==='applemusic'){try{const u=new URL(url),id=u.searchParams.get('i')||(u.pathname.match(/(\d{6,})\/?$/)||[])[1];
     if(id){const j=await jsonp('https://itunes.apple.com/lookup?id='+id,sg),r=(j.results||[])[0];if(r){out.title=r.trackName||r.collectionName;out.creator=r.artistName;out.cover=big(r.artworkUrl100)}}}catch(e){}}
   if(sk==='pinterest'){let u=url;
-    if(/pin\.it/.test(u)){try{const d=(await getJSON('https://api.microlink.io/?url='+encodeURIComponent(u),sg)).data||{};u=d.url||u;out.title=d.title;out.cover=d.image&&d.image.url;out.summary=d.description;out.creator=d.author}catch(e){}}
-    const id=(u.match(/\/pin\/(\d+)/)||[])[1];
+    if(/pin\.it/.test(u)){try{const j=await getJSON('https://unshorten.me/json/'+encodeURIComponent(u),sg);if(j&&j.resolved_url)u=j.resolved_url}catch(e){}
+      if(/pin\.it/.test(u)){try{const d=(await getJSON('https://api.microlink.io/?url='+encodeURIComponent(u),sg)).data||{};u=d.url||u;out.title=d.title;out.cover=d.image&&d.image.url;out.summary=d.description;out.creator=d.author}catch(e){}}}
+    const id=(u.match(/\/pin\/(?:[^\/?#]*--)?(\d+)/)||[])[1];
     if(id){try{const p=((await getJSON('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids='+id,sg)).data||[])[0]||{};
       if(!p.error){const im=p.images||{},ds=decodeHTML(p.description).trim();out.cover=(im['564x']||im['237x']||{}).url||out.cover;out.summary=ds||out.summary;
         out.title=decodeHTML(p.title).trim()||(ds?ds.split(/\n|(?<=[.!?])\s/)[0].slice(0,90):'')||out.title;out.creator=(p.pinner&&p.pinner.full_name)||out.creator}}catch(e){}}
@@ -665,11 +677,15 @@ function stashURL(url){const st=siteOf(url),id=ytId(url);
   linkMeta(url).then(r=>{if(r.title)n.title=String(r.title).slice(0,200);if(r.creator)n.meta.creator=String(r.creator).slice(0,120);if(r.cover)n.meta.cover=httpsify(r.cover);if(r.summary)n.meta.summary=short(r.summary,400);
     n.palTried=false;save(n,true);if(ED&&ED.n===n)renderHead();else render(n.id)})}
 function openStash(){
+  let asked=false;const ask=()=>{if(asked)return;asked=true;openStashSheet()};
+  try{if(!navigator.clipboard||!navigator.clipboard.readText)return ask();
+    navigator.clipboard.readText().then(x=>{const u=linkOf(x);if(u)stashURL(u);else ask()}).catch(ask)}catch(e){ask()}}
+function openStashSheet(){
   const s=sheet(`<h3>${t('link')}</h3><p class="small">${t('stashIn')}</p><label class="msi"><input type="url" id="stq" placeholder="https://" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('stash')}</span></label><button class="pri" id="stGo">${t('stashGo')}</button>`);
   const inp=$('#stq',s);
   const go=()=>{const u=linkOf(inp.value);if(!u){toast(t('noLink'));return}closeSheet(s);stashURL(u)};
   $('#stGo',s).onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-  try{navigator.clipboard&&navigator.clipboard.readText().then(x=>{const u=linkOf(x);if(u&&s.isConnected){inp.value=u;go()}}).catch(()=>inp.focus())}catch(e){inp.focus()}
+  setTimeout(()=>inp.focus(),50);
 }
 const siteName=n=>siteOf(n.url||'').name;
 const isVideo=n=>n.type==='link'&&!!siteOf(n.url||'').v;
@@ -682,7 +698,10 @@ function peaksOf(b,nb){let p=Array.isArray(b.pk)&&b.pk.length?b.pk:null;
   if(!p){let h=0;for(const c of String(b.b||''))h=(h*31+c.charCodeAt(0))>>>0;p=[];for(let i=0;i<64;i++){h=(h*1103515245+12345)>>>0;p.push(18+(h%60))}}
   if(nb&&nb!==p.length){const o=[];for(let i=0;i<nb;i++){const a=Math.floor(i*p.length/nb),z=Math.max(a+1,Math.floor((i+1)*p.length/nb));o.push(Math.max(...p.slice(a,z)))}p=o}return p}
 const bars=(p,min=6)=>p.map(v=>`<i style="height:${Math.max(min,v)}%"></i>`).join('');
+const quoteOnly=n=>{const bl=(n.blocks||[]).filter(b=>!(b.k==='text'&&!b.v.trim()));return n.type==='note'&&bl.length===1&&bl[0].k==='quote'?bl[0]:null};
 function cardHTML(n,i){
+  {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
+    return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url);
     return`<div class="card nt lk" data-i="${i}" style="--tc:${st.c}"><div class="in"><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span>${linkCover(n)?`<div class="lkw"><img class="lki${isVideo(n)?' vid':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}>${PLAYABLE.includes(st.k)?PB:''}</div>`:''}<h2>${esc(linkTitle(n))}</h2>${m.creator?`<p class="lkc">${esc(m.creator)}</p>`:''}${m.summary?`<p class="tx">${esc(m.summary)}</p>`:''}</div></div>`}
   if(n.type==='quote'){const L=(n.q||'').length,qs=L<70?32:L<140?27:L<240?23:20;
@@ -706,6 +725,7 @@ function cardHTML(n,i){
     if(b.k==='text'&&b.v.trim())body+=`<p class="tx">${esc(b.v.trim())}</p>`;
     else if(b.k==='check'&&b.items.length){const it=b.items,sh=it.slice(0,7);
       body+=`<div class="cli">${sh.map(x=>`<div class="row${x.d?' d':''}" data-b="${b.id}" data-it="${x.id}"><button class="ck" type="button" aria-label="✓">${ic('check')}</button><span>${esc(x.t)||'&nbsp;'}</span></div>`).join('')}${it.length>7?`<div class="more">${t('more',{n:it.length-7})}</div>`:''}</div>`}
+    else if(b.k==='quote'&&b.v.trim())body+=`<blockquote class="bq">“${esc(b.v.trim())}”</blockquote>${b.by?`<p class="bqb">— ${esc(b.by)}</p>`:''}`;
     else if(b.k==='audio')body+=`<span class="auc">${ic('voice')}<span class="mw">${peaksOf(b,22).map(v=>`<i style="height:${Math.max(12,v)}%"></i>`).join('')}</span>${fmtDur(b.dur)}</span>`;
   }
   flushImgs();
@@ -790,6 +810,7 @@ function tileHTML(n){
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
     const d=10+(n.id.charCodeAt(0)%6);
     return wrap(' live',`<div class="lv" style="--lt:${d}s;--ld:-${n.id.charCodeAt(1)%d}s"><div class="phf"><div class="fit"><img src="${esc(cv)}" alt="" ${ERR('this.parentNode.remove()')}></div>${sz==='s'?'':lab(st.i,st.name)}</div><div>${info}</div></div>${pb}`)}
+  {const q=quoteOnly(n);if(q)return wrap('',`<div class="tc">${sz==='s'||sz==='q1'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(q.v)}</div>`}</div>${lab('quote',q.by||n.title||t('quote'))}`)}
   if(n.type==='quote')return wrap('',`<div class="tc">${sz==='s'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(n.q||'')}</div>`}</div>${lab('quote',n.by||t('quote'))}`);
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
     return wrap(dr?' dr':'',`${fitB(f.b)}${n.title&&!dr?'<div class="gr"></div>':''}${lab(dr?'draw':'photo',n.title||(bl.length>1?bl.length+' '+t(dr?'draw':'photo').toLocaleLowerCase(LANG):t(dr?'draw':'photo')))}`)}
@@ -819,7 +840,11 @@ function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let g
       if(ln>1){x.style.webkitLineClamp=String(ln-1);x.style.lineClamp=String(ln-1);done=true;break}
       if(x.tagName!=='H4'&&!x.classList.contains('tq')){x.style.display='none';done=true;break}}
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
-function fitTiles(root){requestAnimationFrame(()=>$$('.tl',root).forEach(fitTile))}
+function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);slideDirs()})}
+/* wide tiles slide vertically; the rest slide sideways, from the side of the screen they sit on */
+function slideDirs(){const g=$('#tg');if(!g)return;const gr=g.getBoundingClientRect(),mid=gr.left+gr.width/2;
+  $$('.tl.live',g).forEach(el=>{const lv=$('.lv',el);if(!lv)return;const r=el.getBoundingClientRect(),wide=r.width>r.height*1.15;
+    lv.classList.remove('xl','xr');if(!wide)lv.classList.add(r.left+r.width/2<mid-2?'xl':'xr')})}
 function dayKey(ts){const d=new Date(ts||0);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function dayName(ts){const d=new Date(ts||0),o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString(LANG==='tr'?'tr-TR':'en-US',o)}
 function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],pins=all.filter(n=>n.pin);
@@ -854,7 +879,7 @@ function flip(fn){const els=$$('.tl',tg),r0=new Map(els.map(el=>[el,el.getBoundi
     if(Math.abs(dx)+Math.abs(dy)+Math.abs(sx-1)+Math.abs(sy-1)<.5)return;el.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function setSize(k){const n=notes.find(x=>x.id===TE.sel);if(!n)return;n.ts=k;save(n);const el=$(`.tl[data-id="${n.id}"]`,tg);
   flip(()=>{const tmp=document.createElement('div');tmp.innerHTML=tileHTML(n);const ne=tmp.firstElementChild;el.replaceWith(ne);hydrate(ne)});fitTiles(tg);showSizeBar()}
-function saveOrder(){for(const grid of $$('.tg2',tg)){const ns=$$('.tl',grid).map(el=>notes.find(n=>n.id===el.dataset.id)).filter(Boolean),pool=ns.map(n=>n.tp||0).sort((a,b)=>a-b);
+function saveOrder(){setTimeout(slideDirs,300);for(const grid of $$('.tg2',tg)){const ns=$$('.tl',grid).map(el=>notes.find(n=>n.id===el.dataset.id)).filter(Boolean),pool=ns.map(n=>n.tp||0).sort((a,b)=>a-b);
   ns.forEach((n,i)=>{if(n.tp!==pool[i]){n.tp=pool[i];dbPut(n).catch(()=>{})}})}}
 tg.addEventListener('contextmenu',e=>e.preventDefault());
 tg.addEventListener('pointerdown',e=>{const el=e.target.closest('.tl');if(!el||e.button>0)return;
@@ -899,7 +924,7 @@ function fltName(){const k=FL.k;const base=k==='all'?t('all'):k==='notes'?t('not
   return base+(FL.s>=0&&(k==='media'||VERB[k])?' · '+stNames(k)[FL.s]:'')+(FL.d?' · '+t('when')[FL.d]:'')}
 function openFilter(){
   const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):n.type===k)).length;
-  const keys=['all','notes','lists','quotes','link','media',...MEDIA];
+  const keys=['all','notes','lists','link','media',...MEDIA];
   const name=k=>k==='all'?t('all'):k==='notes'?t('notes'):k==='lists'?t('lists'):k==='quotes'?t('quotes'):k==='media'?t('media'):t(PLURAL[k]);
   const s=sheet(`<div class="shh"><h3>${t('show')}</h3><div class="segs sm">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${FL.d===d}">${t('whenS')[d]}</button>`).join('')}</div></div><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k==='link'?'stash':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
   const sf=()=>{const k=FL.k,on=k==='media'||VERB[k];$('#sf',s).innerHTML=on?`<p class="lab" style="margin-bottom:8px">${t('status')}</p><div class="segs">${[-1,0,1,2].map(x=>`<button data-s="${x}" aria-pressed="${FL.s===x}">${x<0?t('anyS'):stNames(k)[x]}</button>`).join('')}</div>`:''};
@@ -1004,7 +1029,7 @@ function addNote(n,open){notes.push(n);save(n,true).catch(()=>{});activeId=n.id;
 const blk=(k,o)=>({id:uid(),k,...o});
 function openAdd(){
   const tile=(k,lab)=>`<button class="tile" data-k="${k}">${ic(k)}${lab}</button>`;
-  const s=sheet(`<p class="lab">${t('capture')}</p><div class="tiles">${['note','list','photo','draw','voice','quote','stash'].map(k=>tile(k,t(k==='stash'?'link':k))).join('')}</div>
+  const s=sheet(`<p class="lab">${t('capture')}</p><div class="tiles">${['note','list','photo','draw','voice','stash'].map(k=>tile(k,t(k==='stash'?'link':k))).join('')}</div>
     <p class="lab">${t('save2')}</p><div class="tiles">${MEDIA.map(k=>tile(k,t(k))).join('')}</div>`);
   s.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const k=b.dataset.k;
     if(k==='photo'){pickPhotos(null);closeSheet(s);return}
@@ -1013,7 +1038,6 @@ function openAdd(){
     else if(k==='list')addNote(newNote('note',{blocks:[blk('check',{items:[{id:uid(),t:'',d:false}]})]}),'list');
     else if(k==='draw')openDraw(null,async(b)=>{addNote(newNote('note',{blocks:[b]}),true)});
     else if(k==='stash')openStash();
-    else if(k==='quote')addNote(newNote('quote',{q:'',by:'',src:''}),'quote');
     else if(k==='voice')openRec(b=>addNote(newNote('note',{blocks:[b]}),true));
     else openSearch(k);
   });
@@ -1042,7 +1066,7 @@ function openEditor(n,focus){
   const w=document.createElement('div');w.className='ed';w.setAttribute('role','dialog');
   w.innerHTML=`<div class="edt"><button class="rb" data-a="close" aria-label="Close">${ic('back')}</button><span class="chip" id="edChip"></span><button class="rb" data-a="more" aria-label="More">${ic('dots')}</button></div>
     <div class="eds"><div class="edi"><div id="edHead"></div><div id="edBlocks"></div><p class="foot" id="edFoot"></p></div></div>
-    <div class="tbar"><button data-add="text" aria-label="${t('note')}">${ic('text')}</button><button data-add="check" aria-label="${t('list')}">${ic('list')}</button><button data-add="photo" aria-label="${t('photo')}">${ic('photo')}</button><button data-add="draw" aria-label="${t('draw')}">${ic('draw')}</button><button data-add="audio" aria-label="${t('voice')}">${ic('voice')}</button></div>`;
+    <div class="tbar"><button data-add="text" aria-label="${t('note')}">${ic('text')}</button><button data-add="check" aria-label="${t('list')}">${ic('list')}</button><button data-add="quote" aria-label="${t('quote')}">${ic('quote')}</button><button data-add="photo" aria-label="${t('photo')}">${ic('photo')}</button><button data-add="draw" aria-label="${t('draw')}">${ic('draw')}</button><button data-add="audio" aria-label="${t('voice')}">${ic('voice')}</button></div>`;
   document.body.append(w);document.body.classList.add('editing');ED={n,w};tint(n);
   renderHead();renderBlocks();
   $('#edFoot',w).textContent=t('created',{d:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})});
@@ -1069,17 +1093,19 @@ function renderHead(){const{n,w}=ED;const m=n.meta||{};
 function blockHTML(b){
   const del=`<button class="bx" data-del="${b.id}" aria-label="Remove">${ic('x')}</button>`;
   if(b.k==='text')return`<div class="blk" data-id="${b.id}"><textarea class="tb" rows="1" placeholder="${t('write')}">${esc(b.v)}</textarea></div>`;
+  if(b.k==='quote')return`<div class="blk qbk" data-id="${b.id}">${del}<span class="qm2">“</span><textarea class="qta" rows="1" placeholder="${t('qText')}">${esc(b.v)}</textarea><input class="qin" data-qby="1" placeholder="${t('qBy')}" value="${esc(b.by||'')}"></div>`;
   if(b.k==='check')return`<div class="blk cl" data-id="${b.id}">${del}${b.items.map(it=>`<div class="row${it.d?' d':''}" data-it="${it.id}"><button class="ck b" type="button" aria-pressed="${!!it.d}">${ic('check')}</button><input class="ci" value="${esc(it.t)}" placeholder="${t('item')}" enterkeyhint="next"></div>`).join('')}<button class="addi" data-additem="1"><i>+</i>${t('addItem')}</button></div>`;
   if(b.k==='photo')return`<div class="blk"><figure class="fig" data-id="${b.id}">${del}<img data-b="${esc(b.b)}" alt="" data-zoom="1"></figure></div>`;
   if(b.k==='draw')return`<div class="blk"><figure class="fig dr" data-id="${b.id}">${del}<button class="ed2" data-redraw="${b.id}">${ic('draw')}${t('edit')}</button><img data-b="${esc(b.b)}" alt="" data-zoom="1"></figure></div>`;
   if(b.k==='audio')return`<div class="blk"><div class="au" data-id="${b.id}" data-k="${esc(b.b)}">${del}<button class="pp" data-play="1" aria-label="Play">${ic('play','i')}</button><div class="wv">${bars(peaksOf(b,56))}<div class="wf">${bars(peaksOf(b,56))}</div></div><time>${fmtDur(0)} / ${fmtDur(b.dur)}</time></div></div>`;
   return'';
 }
-function renderBlocks(){const{n,w}=ED;const box=$('#edBlocks',w);box.innerHTML=n.blocks.map(blockHTML).join('');hydrate(box);$$('.tb',box).forEach(autoGrow)}
+function renderBlocks(){const{n,w}=ED;const box=$('#edBlocks',w);box.innerHTML=n.blocks.map(blockHTML).join('');hydrate(box);$$('.tb,.qta',box).forEach(autoGrow)}
 function scrollEdEnd(){const s=$('.eds',ED.w);requestAnimationFrame(()=>s.scrollTo({top:s.scrollHeight,behavior:'smooth'}))}
 const findB=id=>ED.n.blocks.find(b=>b.id===id);
 function edInput(e){const{n}=ED,el=e.target;
-  if(el.classList.contains('qta')){n.q=el.value;autoGrow(el);save(n);return}
+  if(el.classList.contains('qta')){const bk=el.closest('.qbk');if(bk){findB(bk.dataset.id).v=el.value}else n.q=el.value;autoGrow(el);save(n);return}
+  if(el.dataset.qby){findB(el.closest('.qbk').dataset.id).by=el.value;save(n);return}
   if(el.classList.contains('qin')){n[el.dataset.f]=el.value;save(n);return}
   if(el.classList.contains('ttl')){n.title=el.value.replace(/\n/g,' ');autoGrow(el);save(n);return}
   if(el.classList.contains('tb')){const b=findB(el.closest('.blk').dataset.id);b.v=el.value;autoGrow(el);save(n);return}
@@ -1096,8 +1122,8 @@ function addBlock(k){const{n}=ED;
   if(k==='photo'){pickPhotos(n);return}
   if(k==='draw'){openDraw(null,b=>{n.blocks.push(b);save(n);renderBlocks();scrollEdEnd()});return}
   if(k==='audio'){openRec(b=>{n.blocks.push(b);save(n);renderBlocks();scrollEdEnd()});return}
-  const b=k==='text'?blk('text',{v:''}):blk('check',{items:[{id:uid(),t:'',d:false}]});n.blocks.push(b);save(n);renderBlocks();
-  const f=$(`.blk[data-id="${b.id}"] .tb, .blk[data-id="${b.id}"] .ci`,ED.w);if(f)f.focus();scrollEdEnd()}
+  const b=k==='text'?blk('text',{v:''}):k==='quote'?blk('quote',{v:'',by:''}):blk('check',{items:[{id:uid(),t:'',d:false}]});n.blocks.push(b);save(n);renderBlocks();
+  const f=$(`.blk[data-id="${b.id}"] .tb, .blk[data-id="${b.id}"] .ci, .blk[data-id="${b.id}"] .qta`,ED.w);if(f)f.focus();scrollEdEnd()}
 async function edClick(e){const{n,w}=ED,el=e.target;let x;
   if((x=el.closest('[data-a]'))){if(x.dataset.a==='close')closeEditor();else openMore();return}
   if((x=el.closest('[data-add]'))){addBlock(x.dataset.add);return}
@@ -1116,10 +1142,10 @@ async function edClick(e){const{n,w}=ED,el=e.target;let x;
   if((x=el.closest('.wv'))){const au=x.closest('.au'),r=x.getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);
     if(PL.key!==au.dataset.k){await togglePlay(au)}const d=PL.a.duration;if(d&&isFinite(d))PL.a.currentTime=f*d;else{const b=findB(au.dataset.id);PL.pend=f*(b?b.dur:0)}return}
 }
-function isEmpty(n){if(n.type==='link')return false;if(n.type==='quote')return!(n.q||'').trim()&&!n.blocks.length;return!isMedia(n)&&!n.title.trim()&&n.blocks.every(b=>(b.k==='text'&&!b.v.trim())||(b.k==='check'&&b.items.every(i=>!i.t.trim())))}
+function isEmpty(n){if(n.type==='link')return false;if(n.type==='quote')return!(n.q||'').trim()&&!n.blocks.length;return!isMedia(n)&&!n.title.trim()&&n.blocks.every(b=>((b.k==='text'||b.k==='quote')&&!(b.v||'').trim())||(b.k==='check'&&b.items.every(i=>!i.t.trim())))}
 function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   // tidy: empty text blocks and empty list items go away (keep one text block in a plain note)
-  n.blocks=n.blocks.filter(b=>!(b.k==='text'&&!b.v.trim()));n.blocks.forEach(b=>{if(b.k==='check')b.items=b.items.filter(i=>i.t.trim())});n.blocks=n.blocks.filter(b=>!(b.k==='check'&&!b.items.length));
+  n.blocks=n.blocks.filter(b=>!((b.k==='text'||b.k==='quote')&&!(b.v||'').trim()));n.blocks.forEach(b=>{if(b.k==='check')b.items=b.items.filter(i=>i.t.trim())});n.blocks=n.blocks.filter(b=>!(b.k==='check'&&!b.items.length));
   w.remove();ED=null;document.body.classList.remove('editing');
   if(isEmpty(n)){notes=notes.filter(x=>x!==n);dbDel(n.id).catch(()=>{});render();return}
   save(n,true);render(n.id)}
@@ -1135,7 +1161,7 @@ function openMore(){const{n}=ED;
       setTimeout(()=>{if(!notes.includes(n))(n.blocks||[]).forEach(b=>b.b&&blobDel(b.b).catch(()=>{}))},6000)}
   })}
 function asText(n){const m=n.meta||{},L=[];if(n.type==='quote'){L.push(`“${n.q||''}”`);if(n.by||n.src)L.push('— '+[n.by,n.src].filter(Boolean).join(', '))}if(n.title)L.push(n.title);if(isMedia(n)){L.push([t(n.type),metaLine(n)].filter(Boolean).join(' · '));if(n.rating)L.push('★'.repeat(n.rating))}
-  for(const b of n.blocks){if(b.k==='text'&&b.v.trim())L.push('',b.v.trim());if(b.k==='check')L.push('',...b.items.map(i=>(i.d?'☑ ':'☐ ')+i.t))}
+  for(const b of n.blocks){if(b.k==='text'&&b.v.trim())L.push('',b.v.trim());if(b.k==='quote'&&b.v.trim())L.push('',`“${b.v.trim()}”`+(b.by?' — '+b.by:''));if(b.k==='check')L.push('',...b.items.map(i=>(i.d?'☑ ':'☐ ')+i.t))}
   if(m.url)L.push('',m.url);return L.join('\n')}
 function lightbox(src,dr){if(!src)return;const w=document.createElement('div');w.className='lbx'+(dr?' dr':'');w.innerHTML=`<img src="${src}" alt=""><button class="rb">${ic('x')}</button>`;w.onclick=()=>w.remove();document.body.append(w)}
 /* keep the editor toolbar above the iOS keyboard */
@@ -1447,6 +1473,7 @@ function splash(){const body=document.body;
 splash();
 (async()=>{applyLang();
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
+  notes.filter(n=>n.type==='quote').forEach(n=>{n.type='note';n.blocks=[blk('quote',{v:n.q||'',by:[n.by,n.src].filter(Boolean).join(', ')}),...n.blocks];delete n.q;delete n.by;delete n.src;dbPut(n).catch(()=>{})});
   const miss=notes.filter(n=>typeof n.tp!=='number').sort((a,b)=>(a.created||0)-(b.created||0));let mt=minTp();miss.forEach(n=>{n.tp=--mt;dbPut(n).catch(()=>{})});
   render();
 })();
