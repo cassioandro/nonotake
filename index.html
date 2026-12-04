@@ -443,7 +443,7 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 
 <script>
 'use strict';
-const VERSION='1.5.2';
+const VERSION='1.5.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -661,15 +661,19 @@ function tileHTML(n){
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
     return wrap(dr?' dr':'',`${fitB(f.b)}${n.title&&!dr?'<div class="gr"></div>':''}${lab(dr?'draw':'photo',n.title||(bl.length>1?bl.length+' '+t(dr?'draw':'photo').toLocaleLowerCase(LANG):t(dr?'draw':'photo')))}`)}
   if(bl.length&&bl.every(b=>b.k==='audio')){const b=bl[0];
-    return wrap('',`${sz==='s'?`<div class="tc"><div class="big">${ic('voice')}</div></div>`:`<div class="tc">${n.title&&sz!=='w'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="twv${n.title&&sz!=='w'?' ht':''}">${bars(peaksOf(b,sz==='l'?64:sz==='w'||sz==='m'?32:14),8)}</div>`}${lab('voice',(sz==='w'&&n.title?n.title+' · ':'')+fmtDur(b.dur)+(bl.length>1?' · '+bl.length:''))}`)}
+    return wrap('',`${sz==='s'?`<div class="twv">${bars(peaksOf(b,12),8)}</div>`:`<div class="tc">${n.title&&sz!=='w'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="twv${n.title&&sz!=='w'?' ht':''}">${bars(peaksOf(b,sz==='l'?64:sz==='w'||sz==='m'?32:14),8)}</div>`}${lab('voice',(sz==='w'&&n.title?n.title+' · ':'')+fmtDur(b.dur)+(bl.length>1?' · '+bl.length:''))}`)}
   const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>b.v.trim()).filter(Boolean).join(' · ');
   const kind=items.length&&!txt?'list':'note',done=items.filter(x=>x.d).length;
   const photo=bl.find(b=>b.k==='photo');
-  if(sz==='s')return wrap('',`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>${lab(kind,n.title||txt||t(kind))}`);
+  const aud=bl.find(b=>b.k==='audio');
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
-  const body=`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txt&&(!list||sz!=='w')?`<p>${esc(txt)}</p>`:''}${list}</div>`;
-  const labTxt=items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
-  if(photo&&(sz==='m'||sz==='l'||sz==='t'))return wrap(' live',`<div class="lv" style="--lt:12s;--ld:-${n.id.charCodeAt(0)%12}s"><div>${body}</div><div class="phf">${fitB(photo.b)}</div></div>${lab(kind,labTxt)}`);
+  const body=sz==='s'?`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
+    :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txt&&(!list||sz!=='w')?`<p>${esc(txt)}</p>`:''}${list}</div>`;
+  const labTxt=sz==='s'?(n.title||txt||t(kind)):items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
+  /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
+  const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
+  if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const d=10+(n.id.charCodeAt(0)%6);
+    return wrap(' live',`<div class="lv" style="--lt:${d}s;--ld:-${n.id.charCodeAt(1)%d}s"><div>${body}</div>${second}</div>${lab(photo?kind:'voice',labTxt)}`)}
   return wrap('',body+lab(kind,labTxt));
 }
 /* shorten text until it fits the tile, so no line is ever cut in half */
