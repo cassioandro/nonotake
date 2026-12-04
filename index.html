@@ -316,6 +316,7 @@ body.editing .app{visibility:hidden}
 /* media tiles never crop the poster: it sits beside or above the details */
 .tl .pst{position:absolute;left:0;top:0;bottom:0;width:var(--cell);overflow:hidden;background:color-mix(in srgb,var(--tc) 55%,#0c0c0c)}
 .tl .phf{background:color-mix(in srgb,var(--tc) 55%,#0c0c0c)}
+.tl .phf .fit img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .tl.l .pst{width:calc(var(--cell)*2 + var(--gap)*.667)}
 .tl.t .pst{right:0;bottom:auto;width:auto;height:calc(var(--cell)*1.5)}
 .tl .inf{position:absolute;top:0;right:0;bottom:0;left:var(--cell);padding:10px 11px 60px;overflow:hidden}
@@ -443,7 +444,7 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 
 <script>
 'use strict';
-const VERSION='1.5.3';
+const VERSION='1.5.4';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
