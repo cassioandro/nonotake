@@ -91,17 +91,17 @@ body.editing .app{visibility:hidden}
 .ck svg{width:15px;height:15px;stroke:#111;stroke-width:2.6;opacity:0}
 .d>.ck,.ck[aria-pressed=true]{background:#fff;box-shadow:none}
 .d>.ck svg,.ck[aria-pressed=true] svg{opacity:1}
-.thg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
-.thg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:rgba(255,255,255,.06)}
-.thg img.dr{background:var(--paper);aspect-ratio:2/3;object-fit:cover}
-.thg img:only-child{grid-column:1/-1;aspect-ratio:4/3}
-.thg img.dr:only-child{width:64%;aspect-ratio:2/3}
+.thg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.thg img{height:118px;width:auto;max-width:100%;object-fit:contain;border-radius:10px;display:block;background:rgba(255,255,255,.06)}
+.thg img:only-child{height:auto;max-height:230px}
+.thg img.dr{background:var(--paper)}
 .auc{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:99px;background:rgba(255,255,255,.1);font-size:14px;margin:0 6px 10px 0;font-variant-numeric:tabular-nums}
 .auc svg{width:18px;height:18px}
 .auc .mw{margin:0 2px}
 /* photo- and drawing-only notes fill the card */
 .card.fb{background:#111}
-.card.fb>img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card.fb>img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+img.bgb{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(28px) brightness(.62) saturate(1.2);transform:scale(1.08);pointer-events:none}
 .card.fb.dr{background:var(--paper)}
 .card.fb .top2{position:absolute;left:14px;top:14px;display:flex;gap:6px}
 .card.fb .chip{background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
@@ -133,7 +133,7 @@ body.editing .app{visibility:hidden}
 .qta::placeholder,.qin::placeholder{color:var(--faint)}
 /* media cards */
 .card.md{background:#111}
-.card.md>img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card.md>img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 30%;display:block}
 .card.md.sq>img.cv{inset:0 0 auto;height:auto;aspect-ratio:1}
 .card.md.sq>img.blur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(40px) brightness(.55);transform:scale(1.1)}
 .card.md .ov{position:absolute;inset:auto 0 0;padding:70px 20px 20px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 38%,rgba(0,0,0,.82));display:grid;gap:6px}
@@ -288,7 +288,8 @@ body.editing .app{visibility:hidden}
 .tg{display:grid;grid-template-columns:repeat(4,var(--cell,80px));grid-auto-rows:calc(var(--cell,80px)*1.5);gap:var(--gap,8px);grid-auto-flow:row dense;justify-content:center}
 .tl{position:relative;overflow:hidden;border-radius:3px;background:var(--tc,#333);color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;touch-action:pan-y;transform-origin:50% 50%}
 .tl.w{grid-column:span 2}.tl.t{grid-row:span 2}.tl.m{grid-column:span 2;grid-row:span 2}.tl.l{grid-column:span 4;grid-row:span 2}
-.tl img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tl img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.tl img.bgb{inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);filter:blur(16px) brightness(.62) saturate(1.2)}
 .tl.dr{background:var(--paper)}.tl.dr img.bg{object-fit:contain}
 .tl .gr{position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.66));pointer-events:none}
 .tl .lb{position:absolute;left:9px;right:9px;bottom:7px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.25)}
@@ -438,7 +439,7 @@ body.edit-tiles .bot{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -567,10 +568,10 @@ function cardHTML(n,i){
     return`<div class="card vc" data-i="${i}" data-k="${esc(b.b)}" data-bid="${b.id}" style="--tc:${col}"><span class="chip">${ic('voice')}${t('voice')}${bl.length>1?' · '+bl.length:''}${n.pin?ic('pin','i pinm'):''}</span>
       <div class="vwv">${pk}<div class="wf">${pk}</div></div><div class="vft"><button class="pp" data-play="1" type="button" aria-label="Play">${ic('play','i')}</button><div>${n.title?`<b>${esc(n.title)}</b>`:''}<time>${fmtDur(0)} / ${fmtDur(b.dur)}</time></div></div></div>`}
   if(n.type==='note'&&bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
-    return`<div class="card fb${dr?' dr':''}" data-i="${i}"><img class="cv" data-b="${esc(f.b)}" alt=""><div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('pin','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
+    return`<div class="card fb${dr?' dr':''}" data-i="${i}">${dr?'':`<img class="bgb" data-b="${esc(f.b)}" alt="">`}<img class="cv" data-b="${esc(f.b)}" alt=""><div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('pin','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
   if(isMedia(n)){const m=n.meta||{},sq=SQUARE(n.type),cv=hasCover(m);
     const prog=(n.blocks||[]).reduce((a,b)=>{if(b.k==='check'){a[0]+=(b.items||[]).filter(x=>x.d).length;a[1]+=(b.items||[]).length}return a},[0,0]);
-    return`<div class="card md${sq?' sq':''}" data-i="${i}">${genHTML(n)}${cv?(sq?coverImg(m,'blur'):'')+coverImg(m,'cv'):''}<button class="swap" type="button" aria-label="${t('covers')}">${ic('swap')}</button>
+    return`<div class="card md${sq?' sq':''}" data-i="${i}">${genHTML(n)}${cv?coverImg(m,sq?'blur':'bgb')+coverImg(m,'cv'):''}<button class="swap" type="button" aria-label="${t('covers')}">${ic('swap')}</button>
       <div class="ov"><div><span class="chip">${ic(n.type)}${t(n.type)}${n.pin?ic('pin','i pinm'):''}</span></div><h2>${esc(n.title)}</h2><p class="mt">${esc(metaLine(n))}</p>
       <div class="row2"><span class="st${n.status===2?' done':n.status===1?' now':''}">${esc(statusLabel(n))}</span>${n.rating?`<span class="st"><span class="stars">${'★'.repeat(n.rating)}</span></span>`:''}${prog[1]?`<span class="st">${prog[0]}/${prog[1]}</span>`:''}</div></div></div>`}
   let body='',imgs=[];
@@ -640,7 +641,7 @@ function tileHTML(n){
   const wrap=(cls,inner)=>`<div class="tl ${sz}${cls}${sel}" data-id="${n.id}" style="--tc:${col}">${inner}</div>`;
   const lab=(k,txt)=>`<div class="lb">${ic(k)}<span>${esc(txt)}</span></div>`;
   if(isMedia(n)){const m=n.meta||{},cover=hasCover(m);
-    const front=cover?coverImg(m,'bg'):`<div class="tgen">${esc(n.title)}</div>`;
+    const front=cover?coverImg(m,'bgb')+coverImg(m,'bg'):`<div class="tgen">${esc(n.title)}</div>`;
     const back=`<h4>${esc(n.title)}</h4><p class="mt">${esc(metaLine(n))}</p><span class="stt">${esc(statusLabel(n))}${n.rating?' · '+'★'.repeat(n.rating):''}</span>`;
     if(sz==='s')return wrap('',front);
     if(sz!=='m')return wrap('',`<div class="pst">${front}</div><div class="inf">${back}${sz==='l'&&m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}${lab(n.type,t(n.type))}</div>`);
@@ -651,7 +652,7 @@ function tileHTML(n){
     return wrap(' live',`<div class="lv" style="--lt:${dur}s;--ld:${del}s"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>`)}
   if(n.type==='quote')return wrap('',`<div class="tc">${sz==='s'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(n.q||'')}</div>`}</div>${lab('quote',n.by||t('quote'))}`);
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
-    return wrap(dr?' dr':'',`<img class="bg" data-b="${esc(f.b)}" alt="">${n.title&&!dr?'<div class="gr"></div>':''}${lab(dr?'draw':'photo',n.title||(bl.length>1?bl.length+' '+t(dr?'draw':'photo').toLocaleLowerCase(LANG):t(dr?'draw':'photo')))}`)}
+    return wrap(dr?' dr':'',`${dr?'':`<img class="bgb" data-b="${esc(f.b)}" alt="">`}<img class="bg" data-b="${esc(f.b)}" alt="">${n.title&&!dr?'<div class="gr"></div>':''}${lab(dr?'draw':'photo',n.title||(bl.length>1?bl.length+' '+t(dr?'draw':'photo').toLocaleLowerCase(LANG):t(dr?'draw':'photo')))}`)}
   if(bl.length&&bl.every(b=>b.k==='audio')){const b=bl[0];
     return wrap('',`${sz==='s'?`<div class="tc"><div class="big">${ic('voice')}</div></div>`:`<div class="tc">${n.title&&sz!=='w'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="twv${n.title&&sz!=='w'?' ht':''}">${bars(peaksOf(b,sz==='l'?64:sz==='w'||sz==='m'?32:14),8)}</div>`}${lab('voice',(sz==='w'&&n.title?n.title+' · ':'')+fmtDur(b.dur)+(bl.length>1?' · '+bl.length:''))}`)}
   const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>b.v.trim()).filter(Boolean).join(' · ');
@@ -661,7 +662,7 @@ function tileHTML(n){
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
   const body=`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txt&&(!list||sz!=='w')?`<p>${esc(txt)}</p>`:''}${list}</div>`;
   const labTxt=items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
-  if(photo&&(sz==='m'||sz==='l'||sz==='t'))return wrap(' live',`<div class="lv" style="--lt:12s;--ld:-${n.id.charCodeAt(0)%12}s"><div>${body}</div><div><img class="bg" data-b="${esc(photo.b)}" alt=""></div></div>${lab(kind,labTxt)}`);
+  if(photo&&(sz==='m'||sz==='l'||sz==='t'))return wrap(' live',`<div class="lv" style="--lt:12s;--ld:-${n.id.charCodeAt(0)%12}s"><div>${body}</div><div><img class="bgb" data-b="${esc(photo.b)}" alt=""><img class="bg" data-b="${esc(photo.b)}" alt=""></div></div>${lab(kind,labTxt)}`);
   return wrap('',body+lab(kind,labTxt));
 }
 /* shorten text until it fits the tile, so no line is ever cut in half */
