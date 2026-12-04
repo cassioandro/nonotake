@@ -479,7 +479,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.8.1';
+const VERSION='1.9.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -522,6 +522,7 @@ const P={
   cam2:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".7"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  track:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
 };
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
@@ -530,8 +531,8 @@ const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${
 const TX={
 en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
  newT:'New',capture:'Capture',save2:'Save to remember',note:'Note',list:'Checklist',photo:'Photo',draw:'Drawing',voice:'Voice',
- book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Album',
- books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Albums',
+ book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Album',track:'Track',spotify:'Find on Spotify',
+ books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Albums',tracks2:'Tracks',
  title:'Title',write:'Write…',item:'List item',addItem:'Add item',more:'+{n} more',untitled:'Untitled',
  find:'Find a {t}',manual:'Add “{q}” without details',noRes:'No results. You can still add it without details.',offline:'Search needs an internet connection.',typing:'Type a name…',searching:'Searching',
  read:['Want to read','Reading','Read'],watch:['To watch','Watching','Watched'],listen:['To listen','Listening','Listened'],
@@ -543,8 +544,8 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  show:'Show',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
- book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Albüm',
- books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Albümler',
+ book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Albüm',track:'Şarkı',spotify:'Spotify’da bul',
+ books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Albümler',tracks2:'Şarkılar',
  title:'Başlık',write:'Yaz…',item:'Liste öğesi',addItem:'Öğe ekle',more:'+{n} daha',untitled:'Başlıksız',
  find:'{t} ara',manual:'“{q}” bilgisiz ekle',noRes:'Sonuç yok. Yine de bilgisiz ekleyebilirsin.',offline:'Arama için internet gerekiyor.',typing:'Bir isim yaz…',searching:'Aranıyor',
  read:['Okunacak','Okunuyor','Okundu'],watch:['İzlenecek','İzleniyor','İzlendi'],listen:['Dinlenecek','Dinleniyor','Dinlendi'],
@@ -559,10 +560,10 @@ if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 /* ---------- types ---------- */
-const MEDIA=['book','series','movie','doc','podcast','album'];
-const PLURAL={link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums'};
-const VERB={book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen'};
-const SQUARE=t=>t==='podcast'||t==='album';
+const MEDIA=['book','series','movie','doc','podcast','album','track'];
+const PLURAL={link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
+const VERB={book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen',track:'listen'};
+const SQUARE=t=>t==='podcast'||t==='album'||t==='track';
 const isMedia=n=>MEDIA.includes(n.type);
 const SW=['#1f3fb0','#c8502a','#4f7a4a','#7a3a6e','#d49a2a','#1f7a80','#c4587a','#4a4a56'];
 
@@ -608,6 +609,8 @@ function statusLabel(n){return t(VERB[n.type])[n.status|0]}
 function metaLine(n){const m=n.meta||{};return[m.creator,m.year].filter(Boolean).join(' · ')}
 /* ---------- Stash: links from YouTube, Instagram, Pinterest and the rest ---------- */
 const SITES=[
+  {k:'ytmusic',re:/^music\.youtube\.com$/,name:'YouTube Music',c:'#e8202b',i:'music'},
+  {k:'applemusic',re:/(^|\.)music\.apple\.com$/,name:'Apple Music',c:'#fa2d48',i:'music'},
   {k:'youtube',re:/(^|\.)(youtube\.com|youtu\.be)$/,name:'YouTube',c:'#e8202b',i:'play2',v:1},
   {k:'instagram',re:/(^|\.)instagram\.com$/,name:'Instagram',c:'#c13584',i:'cam2'},
   {k:'pinterest',re:/(^|\.)(pinterest\.[a-z.]+|pin\.it)$/,name:'Pinterest',c:'#d4143a',i:'pinS'},
@@ -1016,7 +1019,7 @@ function renderHead(){const{n,w}=ED;const m=n.meta||{};
       <div><h1>${esc(n.title)}</h1><p>${esc(metaLine(n))}</p>${m.genre||m.extra?`<p>${esc([m.genre,m.extra].filter(Boolean).join(' · '))}</p>`:''}</div></div>
       <div class="segs" id="stS">${v.map((x,i)=>`<button data-st="${i}" aria-pressed="${(n.status|0)===i}">${x}</button>`).join('')}</div>
       <div class="rate" id="rate">${[1,2,3,4,5].map(i=>`<button data-r="${i}" class="${(n.rating|0)>=i?'on':''}" aria-label="${i}">${ic('star')}</button>`).join('')}</div>
-      ${''}${m.summary?`<p class="sum" id="sum">${esc(m.summary)}</p>`:''}${m.url?`<a class="lnk" href="${esc(m.url)}" target="_blank" rel="noopener">${ic('link')}${t('openLink')}</a>`:''}<div class="hr"></div>`}
+      ${''}${m.summary?`<p class="sum" id="sum">${esc(m.summary)}</p>`:''}${m.url?`<a class="lnk" href="${esc(m.url)}" target="_blank" rel="noopener">${ic('link')}${t('openLink')}</a>`:''}${n.type==='track'||n.type==='album'?` &nbsp; <a class="lnk" href="https://open.spotify.com/search/${encodeURIComponent(n.title+' '+(m.creator||''))}" target="_blank" rel="noopener">${ic('music')}${t('spotify')}</a>`:''}<div class="hr"></div>`}
   hydrate($('#edHead',w));
   if(n.type==='quote'){$('#edHead',w).innerHTML=`<textarea class="qta" rows="2" placeholder="${t('qText')}">${esc(n.q||'')}</textarea><input class="qin" data-f="by" placeholder="${t('qBy')}" value="${esc(n.by||'')}" enterkeyhint="next"><input class="qin" data-f="src" placeholder="${t('qSrc')}" value="${esc(n.src||'')}" enterkeyhint="done"><div class="hr"></div>`;requestAnimationFrame(()=>autoGrow($('.qta',w)))}
   else if(!isMedia(n)){$('#edHead',w).innerHTML=`<textarea class="ttl" rows="1" placeholder="${t('title')}" enterkeyhint="next">${esc(n.title)}</textarea>`;requestAnimationFrame(()=>autoGrow($('.ttl',w)))}
@@ -1214,6 +1217,7 @@ const SRC={
     const tv=b.status==='fulfilled'?b.value.map(x=>x.show).filter(s=>s.type==='Documentary').map(s=>({...tvmap(s),tag:'TVmaze'})):[];
     const seen=new Set(wk.map(x=>x.title.toLowerCase()));return[...wk,...tv.filter(x=>!seen.has(x.title.toLowerCase()))]},
   async podcast(q,sg){return(await itunes(q,'podcast','podcast',sg)).map(r=>({title:r.collectionName,creator:r.artistName,year:null,cover:big(r.artworkUrl600||r.artworkUrl100),thumb:r.artworkUrl100,genre:r.primaryGenreName||'',extra:r.trackCount?t('eps',{n:r.trackCount}):'',url:r.collectionViewUrl||''}))},
+  async track(q,sg){return(await itunes(q,'music','song',sg)).map(r=>({title:r.trackName,creator:r.artistName,year:yr(r.releaseDate),cover:big(r.artworkUrl100),thumb:r.artworkUrl100,genre:r.primaryGenreName||'',extra:r.collectionName||'',url:r.trackViewUrl||''}))},
   async album(q,sg){return(await itunes(q,'music','album',sg)).map(r=>({title:r.collectionName,creator:r.artistName,year:yr(r.releaseDate),cover:big(r.artworkUrl100),thumb:r.artworkUrl100,genre:r.primaryGenreName||'',extra:r.trackCount?t('tracks',{n:r.trackCount}):'',url:r.collectionViewUrl||''}))}
 };
 /* films and documentaries come from Wikipedia: poster, director, year and a short summary, no key needed */
@@ -1251,7 +1255,7 @@ const enc=encodeURIComponent,norm=x=>String(x||'').toLowerCase().replace(/[^a-z0
 const OLC=id=>`https://covers.openlibrary.org/b/id/${id}-L.jpg`;
 const gbHi=id=>`https://books.google.com/books/publisher/content/images/frontcover/${id}?fife=w600-h900&source=gbs_api`;
 const WL=['tr','de','fr','es','it','pt','nl','sv','pl','ru','ja','ko','zh','hu','cs','fi','da','no','el','ro','uk','fa','ar','he'];
-const WTAIL={book:' novel',series:' TV series',movie:' film',doc:' documentary',podcast:' podcast',album:' album'};
+const WTAIL={book:' novel',series:' TV series',movie:' film',doc:' documentary',podcast:' podcast',album:' album',track:' song'};
 async function wikiTitle(n){const m=n.meta||{};if(/wikipedia\.org\/wiki\//.test(m.url||''))return decodeURIComponent(m.url.split('/wiki/')[1]).replace(/_/g,' ');
   const r=await wiki(n.title+(WTAIL[n.type]||''));const hit=r.find(x=>norm(x.title)===norm(n.title))||r[0];return hit?decodeURIComponent(hit.url.split('/wiki/')[1]).replace(/_/g,' '):null}
 async function altWiki(n,add){const ti=await wikiTitle(n);if(!ti)return;
@@ -1272,7 +1276,7 @@ async function altTv(n,add){const m=n.meta||{};let id=m.tvm;
   if(b.status==='fulfilled')b.value.forEach(x=>x.image&&add(httpsify(x.image.original||x.image.medium)))}
 async function altItunes(n,add){const al=n.type==='album';const r=await itunes(`${n.title} ${(n.meta||{}).creator||''}`.trim(),al?'music':'podcast',al?'album':'podcast');
   r.filter(x=>norm(x.collectionName).includes(norm(n.title))||norm(n.title).includes(norm(x.collectionName))).forEach(x=>add(big(x.artworkUrl600||x.artworkUrl100)))}
-const ALT={book:altBook,series:(n,a)=>Promise.allSettled([altTv(n,a),altWiki(n,a)]),movie:altWiki,doc:(n,a)=>Promise.allSettled([(n.meta||{}).tvm?altTv(n,a):null,altWiki(n,a)]),podcast:altItunes,album:(n,a)=>Promise.allSettled([altItunes(n,a),altWiki(n,a)])};
+const ALT={track:(n,a)=>Promise.allSettled([altItunes({...n,type:'album',title:(n.meta||{}).extra||n.title},a),altWiki(n,a)]),book:altBook,series:(n,a)=>Promise.allSettled([altTv(n,a),altWiki(n,a)]),movie:altWiki,doc:(n,a)=>Promise.allSettled([(n.meta||{}).tvm?altTv(n,a):null,altWiki(n,a)]),podcast:altItunes,album:(n,a)=>Promise.allSettled([altItunes(n,a),altWiki(n,a)])};
 const okImg=u=>new Promise(ok=>{const im=new Image();let d=false;const f=v=>{if(!d){d=true;ok(v)}};im.onload=()=>f(im.naturalWidth>=60&&im.naturalHeight>=60);im.onerror=()=>f(false);setTimeout(()=>f(false),9000);im.src=u});
 const fileKey=u=>{try{return decodeURIComponent(String(u).split('?')[0].split('/').pop()).toLowerCase().replace(/^\d+px-/,'')}catch(e){return u}};
 let CV=null;
