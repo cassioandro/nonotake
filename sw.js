@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v23';
+const V = 'nonotake-v24';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
   );
 });
 
-const COVER_HOST = /^(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|static\.tvmaze\.com|.*\.mzstatic\.com|upload\.wikimedia\.org)$/;
+const COVER_HOST = /^(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|static\.tvmaze\.com|.*\.mzstatic\.com|upload\.wikimedia\.org|i\.ytimg\.com|i\.pinimg\.com|.*\.cdninstagram\.com|.*\.microlink\.io)$/;
 
 self.addEventListener('fetch', e => {
   const req = e.request;
