@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v21';
+const V = 'nonotake-v22';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];

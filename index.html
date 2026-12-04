@@ -281,10 +281,18 @@ body.editing .app{visibility:hidden}
 .rcb.on button i{border-radius:6px;width:28px;height:28px}
 .rct{font:300 40px/1 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
+/* ---------- filter sheet header with the time range at top right ---------- */
+.shh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.segs.sm{padding:3px}.segs.sm button{min-height:32px;font-size:12.5px;padding:0 10px;flex:none}
 /* ---------- tile view (Windows Phone style live tiles) ---------- */
+.tsec{margin:0 0 6px}
+.dh{display:flex;align-items:center;gap:12px;margin:16px auto 10px;width:calc(var(--cell)*4 + var(--gap)*3);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.dh i{flex:1;height:1px;background:rgba(255,255,255,.35)}
+.dh svg{width:15px;height:15px}
+.tsec:first-child .dh{margin-top:4px}
 .vb{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.24)}
 .tv{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0 24px}
-.tg{display:grid;grid-template-columns:repeat(4,var(--cell,80px));grid-auto-rows:calc(var(--cell,80px)*1.5);gap:var(--gap,8px);grid-auto-flow:row dense;justify-content:center}
+.tg2{display:grid;grid-template-columns:repeat(4,var(--cell,80px));grid-auto-rows:calc(var(--cell,80px)*1.5);gap:var(--gap,8px);grid-auto-flow:row dense;justify-content:center}
 .tl{position:relative;overflow:hidden;border-radius:14px;background:color-mix(in srgb,var(--tc,#333) 40%,rgba(14,14,18,.16));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28);color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;touch-action:pan-y;transform-origin:50% 50%}
 .tl.w{grid-column:span 2}.tl.t{grid-row:span 2}.tl.m{grid-column:span 2;grid-row:span 2}.tl.l{grid-column:span 4;grid-row:span 2}
 .tl.dr{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -350,10 +358,11 @@ body.editing .app{visibility:hidden}
 .tl.ph{opacity:.2}
 .ghost{position:fixed;z-index:85;pointer-events:none;margin:0;box-shadow:0 34px 60px -16px rgba(0,0,0,.75);animation:none!important}
 .szb{position:fixed;left:50%;bottom:max(18px,var(--sb));transform:translateX(-50%);z-index:46;display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;background:rgba(30,28,27,.82);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 40px -14px rgba(0,0,0,.6);animation:up .25s cubic-bezier(.2,.8,.2,1)}
-.szb button{height:48px;min-width:48px;display:grid;place-items:center;border-radius:99px;padding:0 10px}
+.szb button{height:46px;min-width:40px;display:grid;place-items:center;border-radius:99px;padding:0 5px}
 .szb button[aria-pressed=true]{background:#fff;color:#111}
-.szb svg{width:36px;height:20px;fill:currentColor;stroke:none}
-.szb .ok{font-weight:600;background:rgba(255,255,255,.14);padding:0 18px}
+.szb svg{width:30px;height:17px;fill:currentColor;stroke:none}
+.szb svg.i{width:22px;height:22px;fill:none;stroke:currentColor}
+.szb .ok{font-weight:600;background:rgba(255,255,255,.14);padding:0 14px}
 body.edit-tiles .bot{visibility:hidden}
 body.tiles .app{padding-top:0}
 body.tiles .top{position:absolute;left:0;right:0;top:var(--st);z-index:20}
@@ -463,7 +472,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -499,6 +508,7 @@ const P={
   quote:'<path d="M10 6H5.5v5.5H10M10 6v5.5c0 3-1.5 5-4.5 6.5M19 6h-4.5v5.5H19M19 6v5.5c0 3-1.5 5-4.5 6.5"/>',
   grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   cards:'<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 7v10M20 7v10"/>',
+  spark:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 3v4M17 5h4"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
 };
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
@@ -512,12 +522,12 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  title:'Title',write:'Write…',item:'List item',addItem:'Add item',more:'+{n} more',untitled:'Untitled',
  find:'Find a {t}',manual:'Add “{q}” without details',noRes:'No results. You can still add it without details.',offline:'Search needs an internet connection.',typing:'Type a name…',searching:'Searching',
  read:['Want to read','Reading','Read'],watch:['To watch','Watching','Watched'],listen:['To listen','Listening','Listened'],
- openLink:'Open link',color:'Colour',pin:'Keep at the front',unpin:'Stop keeping at the front',share:'Share as text',del:'Delete note',delQ:'Delete this note?',delY:'Delete',deleted:'Note deleted',undo:'Undo',
+ openLink:'Open link',color:'Colour',pin:'Spotlight this note',unpin:'Remove from spotlight',share:'Share as text',del:'Delete note',delQ:'Delete this note?',delY:'Delete',deleted:'Note deleted',undo:'Undo',
  created:'Created {d}',cancel:'Cancel',save:'Save',clear:'Clear',edit:'Edit',
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- show:'Show',done2:'Done',tilesV:'Tiles',cardsV:'Cards',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ show:'Show',hl:'Spotlight',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Albüm',
@@ -525,12 +535,12 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  title:'Başlık',write:'Yaz…',item:'Liste öğesi',addItem:'Öğe ekle',more:'+{n} daha',untitled:'Başlıksız',
  find:'{t} ara',manual:'“{q}” bilgisiz ekle',noRes:'Sonuç yok. Yine de bilgisiz ekleyebilirsin.',offline:'Arama için internet gerekiyor.',typing:'Bir isim yaz…',searching:'Aranıyor',
  read:['Okunacak','Okunuyor','Okundu'],watch:['İzlenecek','İzleniyor','İzlendi'],listen:['Dinlenecek','Dinleniyor','Dinlendi'],
- openLink:'Bağlantıyı aç',color:'Renk',pin:'Başta tut',unpin:'Başta tutma',share:'Metin olarak paylaş',del:'Notu sil',delQ:'Bu not silinsin mi?',delY:'Sil',deleted:'Not silindi',undo:'Geri al',
+ openLink:'Bağlantıyı aç',color:'Renk',pin:'Öne çıkar',unpin:'Öne çıkarmayı kaldır',share:'Metin olarak paylaş',del:'Notu sil',delQ:'Bu not silinsin mi?',delY:'Sil',deleted:'Not silindi',undo:'Geri al',
  created:'{d} oluşturuldu',cancel:'Vazgeç',save:'Kaydet',clear:'Temizle',edit:'Düzenle',
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- show:'Göster',done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ show:'Göster',hl:'Öne çıkanlar',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -560,14 +570,16 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* ---------- state ---------- */
 let notes=[],vis=[],active=-1,activeId=null,raf=0;
-let FL={k:'all',s:-1};try{const j=JSON.parse(localStorage.getItem('nn-flt')||'null');if(j&&typeof j.k==='string')FL={k:j.k,s:typeof j.s==='number'?j.s:-1}}catch(e){}
+let FL={k:'all',s:-1,d:0};try{const j=JSON.parse(localStorage.getItem('nn-flt')||'null');if(j&&typeof j.k==='string')FL={k:j.k,s:typeof j.s==='number'?j.s:-1,d:[0,1,2,3].includes(j.d)?j.d:0}}catch(e){}
 try{activeId=localStorage.getItem('nn-last')}catch(e){}
 const track=$('#track');
 const saveT=new Map();
 function save(n,now){n.updated=Date.now();clearTimeout(saveT.get(n.id));if(now)return dbPut(n);saveT.set(n.id,setTimeout(()=>dbPut(n),350))}
 function sortN(){notes.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.created||0))}
 function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
-function matchF(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return n.type===k&&(FL.s<0||(n.status|0)===FL.s)}
+function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
+function matchF(n){if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
+function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return n.type===k&&(FL.s<0||(n.status|0)===FL.s)}
 function textOf(n){const m=n.meta||{};return[n.title,n.q,n.by,n.src,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
 function visible(){const q=$('#q').value.trim().toLocaleLowerCase(LANG);return notes.filter(n=>matchF(n)&&(!q||textOf(n).includes(q)))}
 
@@ -588,17 +600,17 @@ function peaksOf(b,nb){let p=Array.isArray(b.pk)&&b.pk.length?b.pk:null;
 const bars=(p,min=6)=>p.map(v=>`<i style="height:${Math.max(min,v)}%"></i>`).join('');
 function cardHTML(n,i){
   if(n.type==='quote'){const L=(n.q||'').length,qs=L<70?32:L<140?27:L<240?23:20;
-    return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${t('quote')}${n.pin?ic('pin','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(n.q||'')}</blockquote>${n.by||n.src?`<p class="qby">${n.by?`<b>— ${esc(n.by)}</b>`:''}${esc(n.src||'')}</p>`:''}</div></div>`}
+    return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${t('quote')}${n.pin?ic('spark','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(n.q||'')}</blockquote>${n.by||n.src?`<p class="qby">${n.by?`<b>— ${esc(n.by)}</b>`:''}${esc(n.src||'')}</p>`:''}</div></div>`}
   const bl=n.blocks||[];
   if(n.type==='note'&&bl.length&&bl.every(b=>b.k==='audio')){const b=bl[0],col=okCol(n.color)?n.color:hue(n.id),pk=bars(peaksOf(b,40),6);
-    return`<div class="card vc" data-i="${i}" data-k="${esc(b.b)}" data-bid="${b.id}" style="--tc:${col}"><span class="chip">${ic('voice')}${t('voice')}${bl.length>1?' · '+bl.length:''}${n.pin?ic('pin','i pinm'):''}</span>
+    return`<div class="card vc" data-i="${i}" data-k="${esc(b.b)}" data-bid="${b.id}" style="--tc:${col}"><span class="chip">${ic('voice')}${t('voice')}${bl.length>1?' · '+bl.length:''}${n.pin?ic('spark','i pinm'):''}</span>
       <div class="vwv">${pk}<div class="wf">${pk}</div></div><div class="vft"><button class="pp" data-play="1" type="button" aria-label="Play">${ic('play','i')}</button><div>${n.title?`<b>${esc(n.title)}</b>`:''}<time>${fmtDur(0)} / ${fmtDur(b.dur)}</time></div></div></div>`}
   if(n.type==='note'&&bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
-    return`<div class="card fb${dr?' dr':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${fitB(f.b)}<div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('pin','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
+    return`<div class="card fb${dr?' dr':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${fitB(f.b)}<div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('spark','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
   if(isMedia(n)){const m=n.meta||{},sq=SQUARE(n.type),cv=hasCover(m);
     const prog=(n.blocks||[]).reduce((a,b)=>{if(b.k==='check'){a[0]+=(b.items||[]).filter(x=>x.d).length;a[1]+=(b.items||[]).length}return a},[0,0]);
     return`<div class="card md${sq?' sq':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}">${cv?coverImg(m,'cv'):genHTML(n)}<button class="swap" type="button" aria-label="${t('covers')}">${ic('swap')}</button>
-      <div class="ov"><div><span class="chip">${ic(n.type)}${t(n.type)}${n.pin?ic('pin','i pinm'):''}</span></div><h2>${esc(n.title)}</h2><p class="mt">${esc(metaLine(n))}</p>
+      <div class="ov"><div><span class="chip">${ic(n.type)}${t(n.type)}${n.pin?ic('spark','i pinm'):''}</span></div><h2>${esc(n.title)}</h2><p class="mt">${esc(metaLine(n))}</p>
       <div class="row2">${n.rating?`<span class="st done"><span class="stars" style="color:#111">${'★'.repeat(n.rating)}</span></span>`:`<span class="st${n.status===2?' done':n.status===1?' now':''}">${esc(statusLabel(n))}</span>`}${prog[1]?`<span class="st">${prog[0]}/${prog[1]}</span>`:''}</div></div></div>`}
   let body='',imgs=[];
   const flushImgs=()=>{if(imgs.length){body+=`<div class="thg">${imgs.slice(0,4).join('')}</div>`;imgs=[]}};
@@ -613,7 +625,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('pin','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${body}</div></div>`;
+  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('spark','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -706,7 +718,13 @@ function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let g
       if(x.tagName!=='H4'&&!x.classList.contains('tq')){x.style.display='none';done=true;break}}
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
 function fitTiles(root){requestAnimationFrame(()=>$$('.tl',root).forEach(fitTile))}
-function renderTiles(){const g=$('#tg');sizeTiles();g.innerHTML=tileList().map(tileHTML).join('');hydrate(g);fitTiles(g);
+function dayKey(ts){const d=new Date(ts||0);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+function dayName(ts){const d=new Date(ts||0),o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString(LANG==='tr'?'tr-TR':'en-US',o)}
+function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],pins=all.filter(n=>n.pin);
+  if(pins.length)sec.push({h:`${ic('spark')}<span>${t('hl')}</span>`,list:pins});
+  const rest=all.filter(n=>!n.pin).sort((a,b)=>dayKey(a.created)===dayKey(b.created)?(a.tp||0)-(b.tp||0):(b.created||0)-(a.created||0));
+  for(const n of rest){const k=dayKey(n.created),last=sec[sec.length-1];if(last&&last.k===k)last.list.push(n);else sec.push({k,h:`<span>${esc(dayName(n.created))}</span>`,list:[n]})}
+  g.innerHTML=sec.map(x=>`<section class="tsec"><div class="dh">${x.h}<i></i></div><div class="tg2">${x.list.map(tileHTML).join('')}</div></section>`).join('');hydrate(g);fitTiles(g);
   (async()=>{for(const n of vis)if(isMedia(n)&&hasCover(n.meta)&&!n.palTried)await findPalette(n)})();
   const cur=vis.find(n=>n.id===activeId)||vis[0];tint(cur);$('#cnt').textContent=''}
 new ResizeObserver(()=>{if(VIEW==='tiles'){sizeTiles();fitTiles($('#tg'))}}).observe($('#tv'));
@@ -720,9 +738,11 @@ function shapeSVG(k){const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" he
   const ghost=[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]].map(([i,j])=>`<rect x="${1+i*(u+g)}" y="${1+j*(u+g)}" width="${u}" height="${u}" rx="1" opacity=".22"/>`).join('');
   return`<svg viewBox="0 0 26 13">${ghost}${parts.map(p=>c(...p)).join('')}</svg>`}
 function showSizeBar(){let b=$('.szb');if(!b){b=document.createElement('div');b.className='szb';document.body.append(b);
-    b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.sz)setSize(x.dataset.sz);else exitEdit()})}
+    b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.sz)setSize(x.dataset.sz);else if(x.dataset.hl)toggleHL();else exitEdit()})}
   const n=notes.find(x=>x.id===TE.sel),cur=n?sizeOf(n):'';
-  b.innerHTML=SIZES.map(k=>`<button data-sz="${k}" aria-pressed="${cur===k}" aria-label="${t('sz'+k.toUpperCase())}">${shapeSVG(k)}</button>`).join('')+`<button class="ok">${t('done2')}</button>`}
+  b.innerHTML=SIZES.map(k=>`<button data-sz="${k}" aria-pressed="${cur===k}" aria-label="${t('sz'+k.toUpperCase())}">${shapeSVG(k)}</button>`).join('')+`<button data-hl="1" aria-pressed="${!!(n&&n.pin)}" aria-label="${t('pin')}">${ic('spark','i')}</button><button class="ok">${t('done2')}</button>`}
+function toggleHL(){const n=notes.find(x=>x.id===TE.sel);if(!n)return;n.pin=!n.pin;save(n,true);renderTiles();$$('.tl',tg).forEach(el=>el.classList.toggle('sel',el.dataset.id===n.id));showSizeBar();
+  const el=$(`.tl[data-id="${n.id}"]`,tg);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function enterEdit(id){TE.on=true;TE.sel=id;tv.classList.add('edit');document.body.classList.add('edit-tiles');$$('.tl',tg).forEach(el=>el.classList.toggle('sel',el.dataset.id===id));showSizeBar()}
 function selectTile(id){TE.sel=id;$$('.tl',tg).forEach(el=>el.classList.toggle('sel',el.dataset.id===id));showSizeBar()}
 function exitEdit(){if(!TE.on)return;TE.on=false;TE.sel=null;tv.classList.remove('edit');document.body.classList.remove('edit-tiles');$$('.tl.sel',tg).forEach(el=>el.classList.remove('sel'));const b=$('.szb');if(b)b.remove()}
@@ -731,8 +751,8 @@ function flip(fn){const els=$$('.tl',tg),r0=new Map(els.map(el=>[el,el.getBoundi
     if(Math.abs(dx)+Math.abs(dy)+Math.abs(sx-1)+Math.abs(sy-1)<.5)return;el.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function setSize(k){const n=notes.find(x=>x.id===TE.sel);if(!n)return;n.ts=k;save(n);const el=$(`.tl[data-id="${n.id}"]`,tg);
   flip(()=>{const tmp=document.createElement('div');tmp.innerHTML=tileHTML(n);const ne=tmp.firstElementChild;el.replaceWith(ne);hydrate(ne)});fitTiles(tg);showSizeBar()}
-function saveOrder(){const ids=$$('.tl',tg).map(el=>el.dataset.id),ns=ids.map(id=>notes.find(n=>n.id===id)).filter(Boolean),pool=ns.map(n=>n.tp||0).sort((a,b)=>a-b);
-  ns.forEach((n,i)=>{if(n.tp!==pool[i]){n.tp=pool[i];dbPut(n).catch(()=>{})}})}
+function saveOrder(){for(const grid of $$('.tg2',tg)){const ns=$$('.tl',grid).map(el=>notes.find(n=>n.id===el.dataset.id)).filter(Boolean),pool=ns.map(n=>n.tp||0).sort((a,b)=>a-b);
+  ns.forEach((n,i)=>{if(n.tp!==pool[i]){n.tp=pool[i];dbPut(n).catch(()=>{})}})}}
 tg.addEventListener('contextmenu',e=>e.preventDefault());
 tg.addEventListener('pointerdown',e=>{const el=e.target.closest('.tl');if(!el||e.button>0)return;
   LP={el,id:el.dataset.id,sx:e.clientX,sy:e.clientY,pid:e.pointerId,moved:false,armed:false,drag:false,fired:false};
@@ -748,7 +768,7 @@ function startDrag(){const el=LP.el,r=el.getBoundingClientRect();LP.drag=true;LP
   el.classList.add('ph');LP.last=null;autoScroll()}
 function moveDrag(x,y){LP.x=x;LP.y=y;GH.style.transform=`translate(${x-LP.sx}px,${y-LP.sy}px) scale(1.06)`;
   const tgt=document.elementFromPoint(x,y),tl=tgt&&tgt.closest&&tgt.closest('#tg .tl');
-  if(!tl||tl===LP.el||tl===LP.last)return;LP.last=tl;
+  if(!tl||tl===LP.el||tl===LP.last||tl.parentNode!==LP.el.parentNode)return;LP.last=tl;
   flip(()=>{const all=$$('.tl',tg),a=all.indexOf(LP.el),b=all.indexOf(tl);if(a<b)tl.after(LP.el);else tl.before(LP.el)})}
 function autoScroll(){if(!LP||!LP.drag)return;const r=tv.getBoundingClientRect(),y=LP.y||0;let v=0;if(y&&y<r.top+70)v=-Math.min(14,(r.top+70-y)/4);else if(y>r.bottom-70)v=Math.min(14,(y-(r.bottom-70))/4);
   if(v){tv.scrollTop+=v;if(LP.x)moveDrag(LP.x,LP.y)}requestAnimationFrame(autoScroll)}
@@ -771,15 +791,17 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#qx').onclick=e=>{e.preventDefault();$('#q').value='';$('#qx').hidden=true;$('#qi').hidden=false;render()};
 const stNames=k=>k==='media'?t('gen'):t(VERB[k]);
 function fltName(){const k=FL.k;const base=k==='all'?t('all'):k==='notes'?t('notes'):k==='lists'?t('lists'):k==='quotes'?t('quotes'):k==='media'?t('media'):t(PLURAL[k]);
-  return base+(FL.s>=0&&(k==='media'||VERB[k])?' · '+stNames(k)[FL.s]:'')}
+  if(k==='all'&&FL.d)return t('when')[FL.d];
+  return base+(FL.s>=0&&(k==='media'||VERB[k])?' · '+stNames(k)[FL.s]:'')+(FL.d?' · '+t('when')[FL.d]:'')}
 function openFilter(){
   const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):n.type===k)).length;
   const keys=['all','notes','lists','quotes','media',...MEDIA];
   const name=k=>k==='all'?t('all'):k==='notes'?t('notes'):k==='lists'?t('lists'):k==='quotes'?t('quotes'):k==='media'?t('media'):t(PLURAL[k]);
-  const s=sheet(`<h3>${t('show')}</h3><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
+  const s=sheet(`<div class="shh"><h3>${t('show')}</h3><div class="segs sm">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${FL.d===d}">${t('whenS')[d]}</button>`).join('')}</div></div><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
   const sf=()=>{const k=FL.k,on=k==='media'||VERB[k];$('#sf',s).innerHTML=on?`<p class="lab" style="margin-bottom:8px">${t('status')}</p><div class="segs">${[-1,0,1,2].map(x=>`<button data-s="${x}" aria-pressed="${FL.s===x}">${x<0?t('anyS'):stNames(k)[x]}</button>`).join('')}</div>`:''};
   sf();
-  s.addEventListener('click',e=>{const r=e.target.closest('.lrow');if(r){FL={k:r.dataset.k,s:-1};apply();closeSheet(s);return}
+  s.addEventListener('click',e=>{const dd=e.target.closest('[data-d]');if(dd){FL.d=+dd.dataset.d;apply();closeSheet(s);return}
+    const r=e.target.closest('.lrow');if(r){FL={k:r.dataset.k,s:-1,d:FL.d};apply();closeSheet(s);return}
     const b=e.target.closest('[data-s]');if(b){FL.s=+b.dataset.s;apply();closeSheet(s)}});
   function apply(){try{localStorage.setItem('nn-flt',JSON.stringify(FL))}catch(e){}render()}
 }
@@ -995,7 +1017,7 @@ function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   save(n,true);render(n.id)}
 function openMore(){const{n}=ED;
   const s=sheet(`${!isMedia(n)?`<p class="lab">${t('color')}</p><div class="sws">${SW.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${n.color===c}" aria-label="${c}"></button>`).join('')}</div>`:''}
-    <div class="lst"><button class="lrow" data-m="pin">${ic('pin')}${n.pin?t('unpin'):t('pin')}</button><button class="lrow" data-m="share">${ic('share')}${t('share')}</button><button class="lrow red" data-m="del">${ic('trash')}${t('del')}</button></div>`);
+    <div class="lst"><button class="lrow" data-m="pin">${ic('spark')}${n.pin?t('unpin'):t('pin')}</button><button class="lrow" data-m="share">${ic('share')}${t('share')}</button><button class="lrow red" data-m="del">${ic('trash')}${t('del')}</button></div>`);
   s.addEventListener('click',async e=>{const c=e.target.closest('[data-c]');if(c){n.color=c.dataset.c;n.pal=null;$$('[data-c]',s).forEach(y=>y.setAttribute('aria-pressed',y===c));save(n);tint(n);return}
     const m=e.target.closest('[data-m]');if(!m)return;const a=m.dataset.m;closeSheet(s);
     if(a==='pin'){n.pin=!n.pin;save(n)}
@@ -1273,7 +1295,7 @@ function splash(){const body=document.body;
   const inner=$('.sci',w),faces=$$('.scf',w),tx=$('.tx',w);let rot=0,done=false;
   const tintTo=c=>{try{tint({id:'s',title:'',color:c})}catch(e){}};tintTo(seq[0][1]);
   let ac=null;try{const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}catch(e){}
-  const key=()=>{if(!ac)return;try{if(ac.state==='suspended')ac.resume();const t=ac.currentTime,len=.045,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
+  const key=()=>{if(!ac)return;try{if(ac.state==='suspended')ac.resume().catch(()=>{});const t=ac.currentTime,len=.045,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
       const src=ac.createBufferSource();src.buffer=b;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200+Math.random()*1400;bp.Q.value=.9;
       const g=ac.createGain();g.gain.value=.55;src.connect(bp).connect(g).connect(ac.destination);src.start(t);
@@ -1284,7 +1306,7 @@ function splash(){const body=document.body;
       if(i+1<seq.length)setTimeout(()=>{const nx=faces[(i+1)%2];nx.style.setProperty('--sc',seq[i+1][1]);nx.innerHTML=ic(seq[i+1][0],'')},200)},i*250));
   const word='nonotake';for(let i=0;i<word.length;i++)T.push(setTimeout(()=>{tx.textContent=word.slice(0,i+1);key()},1000+i*125));
   const finish=()=>{if(done)return;done=true;T.forEach(clearTimeout);w.classList.add('out');body.classList.remove('splash');
-    setTimeout(()=>{w.remove();try{ac&&ac.close()}catch(e){}const n=vis[active];tint(n||null)},450)};
+    setTimeout(()=>{w.remove();try{ac&&ac.state!=='closed'&&ac.close().catch(()=>{})}catch(e){}const n=vis[active];tint(n||null)},450)};
   T.push(setTimeout(finish,2450));w.addEventListener('pointerdown',finish);
 }
 splash();
