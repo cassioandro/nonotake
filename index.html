@@ -472,7 +472,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.7.0';
+const VERSION='1.7.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -508,7 +508,7 @@ const P={
   quote:'<path d="M10 6H5.5v5.5H10M10 6v5.5c0 3-1.5 5-4.5 6.5M19 6h-4.5v5.5H19M19 6v5.5c0 3-1.5 5-4.5 6.5"/>',
   grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   cards:'<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 7v10M20 7v10"/>',
-  spark:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 3v4M17 5h4"/>',
+  focus:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.6"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
 };
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
@@ -522,12 +522,12 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  title:'Title',write:'Write…',item:'List item',addItem:'Add item',more:'+{n} more',untitled:'Untitled',
  find:'Find a {t}',manual:'Add “{q}” without details',noRes:'No results. You can still add it without details.',offline:'Search needs an internet connection.',typing:'Type a name…',searching:'Searching',
  read:['Want to read','Reading','Read'],watch:['To watch','Watching','Watched'],listen:['To listen','Listening','Listened'],
- openLink:'Open link',color:'Colour',pin:'Spotlight this note',unpin:'Remove from spotlight',share:'Share as text',del:'Delete note',delQ:'Delete this note?',delY:'Delete',deleted:'Note deleted',undo:'Undo',
+ openLink:'Open link',color:'Colour',pin:'Focus',unpin:'Unfocus',share:'Share as text',del:'Delete note',delQ:'Delete this note?',delY:'Delete',deleted:'Note deleted',undo:'Undo',
  created:'Created {d}',cancel:'Cancel',save:'Save',clear:'Clear',edit:'Edit',
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- show:'Show',hl:'Spotlight',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ show:'Show',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Albüm',
@@ -535,12 +535,12 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  title:'Başlık',write:'Yaz…',item:'Liste öğesi',addItem:'Öğe ekle',more:'+{n} daha',untitled:'Başlıksız',
  find:'{t} ara',manual:'“{q}” bilgisiz ekle',noRes:'Sonuç yok. Yine de bilgisiz ekleyebilirsin.',offline:'Arama için internet gerekiyor.',typing:'Bir isim yaz…',searching:'Aranıyor',
  read:['Okunacak','Okunuyor','Okundu'],watch:['İzlenecek','İzleniyor','İzlendi'],listen:['Dinlenecek','Dinleniyor','Dinlendi'],
- openLink:'Bağlantıyı aç',color:'Renk',pin:'Öne çıkar',unpin:'Öne çıkarmayı kaldır',share:'Metin olarak paylaş',del:'Notu sil',delQ:'Bu not silinsin mi?',delY:'Sil',deleted:'Not silindi',undo:'Geri al',
+ openLink:'Bağlantıyı aç',color:'Renk',pin:'Odağa al',unpin:'Odaktan çıkar',share:'Metin olarak paylaş',del:'Notu sil',delQ:'Bu not silinsin mi?',delY:'Sil',deleted:'Not silindi',undo:'Geri al',
  created:'{d} oluşturuldu',cancel:'Vazgeç',save:'Kaydet',clear:'Temizle',edit:'Düzenle',
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- show:'Göster',hl:'Öne çıkanlar',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ show:'Göster',hl:'Odak',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -600,17 +600,17 @@ function peaksOf(b,nb){let p=Array.isArray(b.pk)&&b.pk.length?b.pk:null;
 const bars=(p,min=6)=>p.map(v=>`<i style="height:${Math.max(min,v)}%"></i>`).join('');
 function cardHTML(n,i){
   if(n.type==='quote'){const L=(n.q||'').length,qs=L<70?32:L<140?27:L<240?23:20;
-    return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${t('quote')}${n.pin?ic('spark','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(n.q||'')}</blockquote>${n.by||n.src?`<p class="qby">${n.by?`<b>— ${esc(n.by)}</b>`:''}${esc(n.src||'')}</p>`:''}</div></div>`}
+    return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(n.q||'')}</blockquote>${n.by||n.src?`<p class="qby">${n.by?`<b>— ${esc(n.by)}</b>`:''}${esc(n.src||'')}</p>`:''}</div></div>`}
   const bl=n.blocks||[];
   if(n.type==='note'&&bl.length&&bl.every(b=>b.k==='audio')){const b=bl[0],col=okCol(n.color)?n.color:hue(n.id),pk=bars(peaksOf(b,40),6);
-    return`<div class="card vc" data-i="${i}" data-k="${esc(b.b)}" data-bid="${b.id}" style="--tc:${col}"><span class="chip">${ic('voice')}${t('voice')}${bl.length>1?' · '+bl.length:''}${n.pin?ic('spark','i pinm'):''}</span>
+    return`<div class="card vc" data-i="${i}" data-k="${esc(b.b)}" data-bid="${b.id}" style="--tc:${col}"><span class="chip">${ic('voice')}${t('voice')}${bl.length>1?' · '+bl.length:''}${n.pin?ic('focus','i pinm'):''}</span>
       <div class="vwv">${pk}<div class="wf">${pk}</div></div><div class="vft"><button class="pp" data-play="1" type="button" aria-label="Play">${ic('play','i')}</button><div>${n.title?`<b>${esc(n.title)}</b>`:''}<time>${fmtDur(0)} / ${fmtDur(b.dur)}</time></div></div></div>`}
   if(n.type==='note'&&bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
-    return`<div class="card fb${dr?' dr':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${fitB(f.b)}<div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('spark','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
+    return`<div class="card fb${dr?' dr':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${fitB(f.b)}<div class="top2"><span class="chip">${ic(dr?'draw':'photo')}${bl.length>1?bl.length:t(dr?'draw':'photo')}${n.pin?ic('focus','i pinm'):''}</span></div>${n.title?`<div class="ov"><h2>${esc(n.title)}</h2></div>`:''}</div>`}
   if(isMedia(n)){const m=n.meta||{},sq=SQUARE(n.type),cv=hasCover(m);
     const prog=(n.blocks||[]).reduce((a,b)=>{if(b.k==='check'){a[0]+=(b.items||[]).filter(x=>x.d).length;a[1]+=(b.items||[]).length}return a},[0,0]);
     return`<div class="card md${sq?' sq':''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}">${cv?coverImg(m,'cv'):genHTML(n)}<button class="swap" type="button" aria-label="${t('covers')}">${ic('swap')}</button>
-      <div class="ov"><div><span class="chip">${ic(n.type)}${t(n.type)}${n.pin?ic('spark','i pinm'):''}</span></div><h2>${esc(n.title)}</h2><p class="mt">${esc(metaLine(n))}</p>
+      <div class="ov"><div><span class="chip">${ic(n.type)}${t(n.type)}${n.pin?ic('focus','i pinm'):''}</span></div><h2>${esc(n.title)}</h2><p class="mt">${esc(metaLine(n))}</p>
       <div class="row2">${n.rating?`<span class="st done"><span class="stars" style="color:#111">${'★'.repeat(n.rating)}</span></span>`:`<span class="st${n.status===2?' done':n.status===1?' now':''}">${esc(statusLabel(n))}</span>`}${prog[1]?`<span class="st">${prog[0]}/${prog[1]}</span>`:''}</div></div></div>`}
   let body='',imgs=[];
   const flushImgs=()=>{if(imgs.length){body+=`<div class="thg">${imgs.slice(0,4).join('')}</div>`;imgs=[]}};
@@ -625,7 +625,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('spark','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${body}</div></div>`;
+  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -721,7 +721,7 @@ function fitTiles(root){requestAnimationFrame(()=>$$('.tl',root).forEach(fitTile
 function dayKey(ts){const d=new Date(ts||0);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function dayName(ts){const d=new Date(ts||0),o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString(LANG==='tr'?'tr-TR':'en-US',o)}
 function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],pins=all.filter(n=>n.pin);
-  if(pins.length)sec.push({h:`${ic('spark')}<span>${t('hl')}</span>`,list:pins});
+  if(pins.length)sec.push({h:`${ic('focus')}<span>${t('hl')}</span>`,list:pins});
   const rest=all.filter(n=>!n.pin).sort((a,b)=>dayKey(a.created)===dayKey(b.created)?(a.tp||0)-(b.tp||0):(b.created||0)-(a.created||0));
   for(const n of rest){const k=dayKey(n.created),last=sec[sec.length-1];if(last&&last.k===k)last.list.push(n);else sec.push({k,h:`<span>${esc(dayName(n.created))}</span>`,list:[n]})}
   g.innerHTML=sec.map(x=>`<section class="tsec"><div class="dh">${x.h}<i></i></div><div class="tg2">${x.list.map(tileHTML).join('')}</div></section>`).join('');hydrate(g);fitTiles(g);
@@ -740,7 +740,7 @@ function shapeSVG(k){const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" he
 function showSizeBar(){let b=$('.szb');if(!b){b=document.createElement('div');b.className='szb';document.body.append(b);
     b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.sz)setSize(x.dataset.sz);else if(x.dataset.hl)toggleHL();else exitEdit()})}
   const n=notes.find(x=>x.id===TE.sel),cur=n?sizeOf(n):'';
-  b.innerHTML=SIZES.map(k=>`<button data-sz="${k}" aria-pressed="${cur===k}" aria-label="${t('sz'+k.toUpperCase())}">${shapeSVG(k)}</button>`).join('')+`<button data-hl="1" aria-pressed="${!!(n&&n.pin)}" aria-label="${t('pin')}">${ic('spark','i')}</button><button class="ok">${t('done2')}</button>`}
+  b.innerHTML=SIZES.map(k=>`<button data-sz="${k}" aria-pressed="${cur===k}" aria-label="${t('sz'+k.toUpperCase())}">${shapeSVG(k)}</button>`).join('')+`<button data-hl="1" aria-pressed="${!!(n&&n.pin)}" aria-label="${t('pin')}">${ic('focus','i')}</button><button class="ok">${t('done2')}</button>`}
 function toggleHL(){const n=notes.find(x=>x.id===TE.sel);if(!n)return;n.pin=!n.pin;save(n,true);renderTiles();$$('.tl',tg).forEach(el=>el.classList.toggle('sel',el.dataset.id===n.id));showSizeBar();
   const el=$(`.tl[data-id="${n.id}"]`,tg);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function enterEdit(id){TE.on=true;TE.sel=id;tv.classList.add('edit');document.body.classList.add('edit-tiles');$$('.tl',tg).forEach(el=>el.classList.toggle('sel',el.dataset.id===id));showSizeBar()}
@@ -1017,7 +1017,7 @@ function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   save(n,true);render(n.id)}
 function openMore(){const{n}=ED;
   const s=sheet(`${!isMedia(n)?`<p class="lab">${t('color')}</p><div class="sws">${SW.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${n.color===c}" aria-label="${c}"></button>`).join('')}</div>`:''}
-    <div class="lst"><button class="lrow" data-m="pin">${ic('spark')}${n.pin?t('unpin'):t('pin')}</button><button class="lrow" data-m="share">${ic('share')}${t('share')}</button><button class="lrow red" data-m="del">${ic('trash')}${t('del')}</button></div>`);
+    <div class="lst"><button class="lrow" data-m="pin">${ic('focus')}${n.pin?t('unpin'):t('pin')}</button><button class="lrow" data-m="share">${ic('share')}${t('share')}</button><button class="lrow red" data-m="del">${ic('trash')}${t('del')}</button></div>`);
   s.addEventListener('click',async e=>{const c=e.target.closest('[data-c]');if(c){n.color=c.dataset.c;n.pal=null;$$('[data-c]',s).forEach(y=>y.setAttribute('aria-pressed',y===c));save(n);tint(n);return}
     const m=e.target.closest('[data-m]');if(!m)return;const a=m.dataset.m;closeSheet(s);
     if(a==='pin'){n.pin=!n.pin;save(n)}
