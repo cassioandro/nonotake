@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=VT323&display=swap" rel="stylesheet">
 <style>
 @property --c1{syntax:'<color>';inherits:true;initial-value:#1d2f8a}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#3a5bd0}
@@ -386,6 +386,23 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 .mh .cvw .swp{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff}
 .mh .cvw .swp svg{width:15px;height:15px}
 
+/* ---------- opening animation ---------- */
+body.splash .app{opacity:0}
+.app{transition:opacity .45s ease}
+#nn-splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;transition:opacity .4s ease;-webkit-user-select:none;user-select:none}
+#nn-splash.out{opacity:0;pointer-events:none}
+#nn-splash .sc{width:min(46vw,210px,26vh);aspect-ratio:2/3;perspective:900px;animation:scin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes scin{from{opacity:0;transform:scale(.86)}}
+#nn-splash .sci{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .19s cubic-bezier(.4,0,.2,1)}
+#nn-splash .scf{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background:color-mix(in srgb,var(--sc,#1f3fb0) 46%,rgba(14,14,18,.12));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.32),0 30px 60px -24px rgba(0,0,0,.55)}
+#nn-splash .scf+.scf{transform:rotateY(180deg)}
+#nn-splash .scf svg{width:44%;height:44%;stroke:#fff;fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#nn-splash .dos{font:44px/1 VT323,'Courier New',ui-monospace,monospace;letter-spacing:.04em;color:#fff;min-height:44px;text-shadow:0 0 18px rgba(255,255,255,.35);white-space:pre}
+#nn-splash .cur{display:inline-block;animation:blink .53s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
 /* ---------- misc ---------- */
 .lbx{position:fixed;inset:0;z-index:95;background:#000;display:grid;place-items:center;animation:fd .2s}
 .lbx img{max-width:100%;max-height:100%;object-fit:contain}
@@ -397,7 +414,7 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 </head>
-<body>
+<body class="splash">
 <script>
 /* iOS home-screen app (same fix as Bookshelf): the first layout can come out one status bar short, leaving a strip at the bottom.
    This runs after the stylesheet so its full-screen height wins, and it re-measures shortly after launch. */
@@ -446,7 +463,7 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 
 <script>
 'use strict';
-const VERSION='1.5.5';
+const VERSION='1.6.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1245,6 +1262,32 @@ $('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];if
 
 /* ---------- start ---------- */
 function applyLang(){document.documentElement.lang=LANG;$('#q').placeholder=t('search');$('#q').setAttribute('aria-label',t('search'))}
+/* ---------- opening animation: 8 category cards flip every ¼ s; "nonotake" types itself in the last second ---------- */
+function splash(){const body=document.body;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){body.classList.remove('splash');return}
+  const seq=[['book','#c8502a'],['movie','#1f3fb0'],['series','#7a3a6e'],['podcast','#1f7a80'],['quote','#d49a2a'],['draw','#4f7a4a'],['voice','#c4587a'],['note','#3b4bb8']];
+  const w=document.createElement('div');w.id='nn-splash';w.setAttribute('aria-hidden','true');
+  const face=([k,c])=>`<div class="scf" style="--sc:${c}">${ic(k,'')}</div>`;
+  w.innerHTML=`<div class="sc"><div class="sci">${face(seq[0])}${face(seq[1])}</div></div><div class="dos"><span class="tx"></span><span class="cur">_</span></div>`;
+  body.append(w);
+  const inner=$('.sci',w),faces=$$('.scf',w),tx=$('.tx',w);let rot=0,done=false;
+  const tintTo=c=>{try{tint({id:'s',title:'',color:c})}catch(e){}};tintTo(seq[0][1]);
+  let ac=null;try{const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}catch(e){}
+  const key=()=>{if(!ac)return;try{if(ac.state==='suspended')ac.resume();const t=ac.currentTime,len=.045,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
+      const src=ac.createBufferSource();src.buffer=b;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200+Math.random()*1400;bp.Q.value=.9;
+      const g=ac.createGain();g.gain.value=.55;src.connect(bp).connect(g).connect(ac.destination);src.start(t);
+      const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(150+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(70,t+.05);
+      og.gain.setValueAtTime(.32,t);og.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.07)}catch(e){}};
+  const T=[];
+  for(let i=1;i<seq.length;i++)T.push(setTimeout(()=>{faces[i%2].style.setProperty('--sc',seq[i][1]);faces[i%2].innerHTML=ic(seq[i][0],'');rot+=180;inner.style.transform=`rotateY(${rot}deg)`;tintTo(seq[i][1]);
+      if(i+1<seq.length)setTimeout(()=>{const nx=faces[(i+1)%2];nx.style.setProperty('--sc',seq[i+1][1]);nx.innerHTML=ic(seq[i+1][0],'')},200)},i*250));
+  const word='nonotake';for(let i=0;i<word.length;i++)T.push(setTimeout(()=>{tx.textContent=word.slice(0,i+1);key()},1000+i*125));
+  const finish=()=>{if(done)return;done=true;T.forEach(clearTimeout);w.classList.add('out');body.classList.remove('splash');
+    setTimeout(()=>{w.remove();try{ac&&ac.close()}catch(e){}const n=vis[active];tint(n||null)},450)};
+  T.push(setTimeout(finish,2450));w.addEventListener('pointerdown',finish);
+}
+splash();
 (async()=>{applyLang();
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
   const miss=notes.filter(n=>typeof n.tp!=='number').sort((a,b)=>(a.created||0)-(b.created||0));let mt=minTp();miss.forEach(n=>{n.tp=--mt;dbPut(n).catch(()=>{})});
