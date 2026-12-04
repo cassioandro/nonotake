@@ -439,7 +439,7 @@ body.edit-tiles .bot{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.4.1';
+const VERSION='1.4.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -747,8 +747,8 @@ function openFilter(){
   const s=sheet(`<h3>${t('show')}</h3><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
   const sf=()=>{const k=FL.k,on=k==='media'||VERB[k];$('#sf',s).innerHTML=on?`<p class="lab" style="margin-bottom:8px">${t('status')}</p><div class="segs">${[-1,0,1,2].map(x=>`<button data-s="${x}" aria-pressed="${FL.s===x}">${x<0?t('anyS'):stNames(k)[x]}</button>`).join('')}</div>`:''};
   sf();
-  s.addEventListener('click',e=>{const r=e.target.closest('.lrow');if(r){FL={k:r.dataset.k,s:-1};$$('.lrow',s).forEach(x=>x.setAttribute('aria-pressed',x===r));sf();apply();return}
-    const b=e.target.closest('[data-s]');if(b){FL.s=+b.dataset.s;$$('[data-s]',s).forEach(x=>x.setAttribute('aria-pressed',x===b));apply()}});
+  s.addEventListener('click',e=>{const r=e.target.closest('.lrow');if(r){FL={k:r.dataset.k,s:-1};apply();closeSheet(s);return}
+    const b=e.target.closest('[data-s]');if(b){FL.s=+b.dataset.s;apply();closeSheet(s)}});
   function apply(){try{localStorage.setItem('nn-flt',JSON.stringify(FL))}catch(e){}render()}
 }
 $('#flt').onclick=openFilter;
