@@ -437,7 +437,7 @@ body.edit-tiles .bot{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.4.4';
+const VERSION='1.4.5';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -646,7 +646,7 @@ function tileHTML(n){
     if(sz==='s')return wrap('',front);
     if(sz!=='m')return wrap('',`<div class="pst">${front}</div><div class="inf">${back}${sz==='l'&&m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}${lab(n.type,t(n.type))}</div>`);
     const live=cover&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fr=`${front}<div class="gr"></div>${lab(n.type,n.title)}`;
+    const fr=front;
     if(!live)return wrap('',fr);
     const dur=9+(n.id.charCodeAt(n.id.length-1)%7),del=-((n.id.charCodeAt(n.id.length-2)||0)%dur);
     return wrap(' live',`<div class="lv" style="--lt:${dur}s;--ld:${del}s"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>`)}
