@@ -341,7 +341,8 @@ body.editing .app{visibility:hidden}
 .tl.l .inf .stt{left:14px}
 .tl.t .inf{left:0;top:calc(var(--cell)*1.5)}
 .tl .inf .mt,.tl .back .mt{font-size:12.5px;opacity:.85;margin:2px 0 6px;-webkit-line-clamp:2}
-.tl .inf .sm,.tl .back .sm{font-size:13px;line-height:1.35;opacity:.82;margin-top:8px;-webkit-line-clamp:14;line-clamp:14}
+.tl .tc .mt{font-size:12.5px;opacity:.85;margin:2px 0 4px;-webkit-line-clamp:2}
+.tl .inf .sm,.tl .back .sm,.tl .tc .sm{font-size:13px;line-height:1.35;opacity:.82;margin-top:8px;-webkit-line-clamp:14;line-clamp:14}
 .tl .back .stt,.tl .inf .stt{max-width:calc(100% - 22px);overflow:hidden;text-overflow:ellipsis;padding:3px 7px!important;font-size:10.5px!important}
 .tl .stt.rt{letter-spacing:-1px;font-size:10px!important;padding:3px 7px 3px 6px!important}
 .tl .inf .lb{left:11px;right:11px}
@@ -496,7 +497,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.11.0';
+const VERSION='1.11.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -640,15 +641,23 @@ const SITES=[
   {k:'archdaily',re:/(^|\.)archdaily\.[a-z.]+$/,name:'ArchDaily',c:'#3b3b3b',i:'globe2'}];
 function siteOf(url){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}catch(e){}const s=SITES.find(x=>x.re.test(h));return s||{k:'web',name:h||'Web',c:hue(h),i:'globe2'}}
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''}
+const decodeHTML=x=>{const e=document.createElement('textarea');e.innerHTML=String(x||'');return e.value};
 const linkOf=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[0].replace(/[).,]+$/,''):''};
 async function linkMeta(url,sg){const out={},sk=siteOf(url).k;
   if(sk==='spotify'){try{const j=await getJSON('https://open.spotify.com/oembed?url='+encodeURIComponent(url),sg);out.title=j.title;out.cover=j.thumbnail_url;out.creator='Spotify'}catch(e){}}
   if(sk==='applemusic'){try{const u=new URL(url),id=u.searchParams.get('i')||(u.pathname.match(/(\d{6,})\/?$/)||[])[1];
     if(id){const j=await jsonp('https://itunes.apple.com/lookup?id='+id,sg),r=(j.results||[])[0];if(r){out.title=r.trackName||r.collectionName;out.creator=r.artistName;out.cover=big(r.artworkUrl100)}}}catch(e){}}
-  if(out.title&&out.cover)return out;
+  if(sk==='pinterest'){let u=url;
+    if(/pin\.it/.test(u)){try{const d=(await getJSON('https://api.microlink.io/?url='+encodeURIComponent(u),sg)).data||{};u=d.url||u;out.title=d.title;out.cover=d.image&&d.image.url;out.summary=d.description;out.creator=d.author}catch(e){}}
+    const id=(u.match(/\/pin\/(\d+)/)||[])[1];
+    if(id){try{const p=((await getJSON('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids='+id,sg)).data||[])[0]||{};
+      if(!p.error){const im=p.images||{},ds=decodeHTML(p.description).trim();out.cover=(im['564x']||im['237x']||{}).url||out.cover;out.summary=ds||out.summary;
+        out.title=decodeHTML(p.title).trim()||(ds?ds.split(/\n|(?<=[.!?])\s/)[0].slice(0,90):'')||out.title;out.creator=(p.pinner&&p.pinner.full_name)||out.creator}}catch(e){}}
+    if(out.cover)return out}
+  if(out.title&&out.cover&&out.summary)return out;
   try{const j=await getJSON('https://noembed.com/embed?url='+encodeURIComponent(url),sg);if(j&&!j.error){out.title=j.title;out.creator=j.author_name;out.cover=j.thumbnail_url}}catch(e){}
-  if(!out.title||!out.cover){try{const j=await getJSON('https://api.microlink.io/?url='+encodeURIComponent(url),sg),d=j&&j.data||{};
-    out.title=out.title||d.title;out.creator=out.creator||d.author||d.publisher;out.cover=out.cover||(d.image&&d.image.url);out.summary=d.description}catch(e){}}
+  if(!out.title||!out.cover||!out.summary){try{const j=await getJSON('https://api.microlink.io/?url='+encodeURIComponent(url),sg),d=j&&j.data||{};
+    out.title=out.title||d.title;out.creator=out.creator||d.author||d.publisher;out.cover=out.cover||(d.image&&d.image.url);out.summary=out.summary||d.description}catch(e){}}
   const id=ytId(url);if(id&&!out.cover)out.cover=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;return out}
 function stashURL(url){const st=siteOf(url),id=ytId(url);
   const n=newNote('link',{url,site:st.k,title:'',color:st.c,meta:{creator:'',cover:id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'',summary:''}});
@@ -715,7 +724,7 @@ function render(focus){
   if(VIEW==='tiles'){$('#stage').hidden=true;$('#tv').hidden=empty;if(empty){$('#tg').innerHTML='';tint(null);return}renderTiles();return}
   $('#tv').hidden=true;
   if(empty){active=-1;track.innerHTML='';tint(null);return}
-  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);
+  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);setTimeout(warmLinks,400);
   let i=vis.findIndex(n=>n.id===(focus||activeId));if(i<0)i=clamp(active,0,vis.length-1);
   active=-1;sizeCards();center(i,false);
 }
@@ -776,7 +785,7 @@ function tileHTML(n){
     if(!live)return wrap('',fr+pb);
     const dur=9+(n.id.charCodeAt(n.id.length-1)%7),del=-((n.id.charCodeAt(n.id.length-2)||0)%dur);
     return wrap(' live',`<div class="lv" style="--lt:${dur}s;--ld:${del}s"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>${pb}`)}
-  if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:'',info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p>${esc(m.creator)}</p>`:''}</div>${lab(st.i,st.name)}`;
+  if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:'',info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
     const d=10+(n.id.charCodeAt(0)%6);
@@ -818,7 +827,7 @@ function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],
   const rest=all.filter(n=>!n.pin).sort((a,b)=>dayKey(a.created)===dayKey(b.created)?(a.tp||0)-(b.tp||0):(b.created||0)-(a.created||0));
   for(const n of rest){const k=dayKey(n.created),last=sec[sec.length-1];if(last&&last.k===k)last.list.push(n);else sec.push({k,h:`<span>${esc(dayName(n.created))}</span>`,list:[n]})}
   g.innerHTML=sec.map(x=>`<section class="tsec"><div class="dh">${x.h}<i></i></div><div class="tg2">${x.list.map(tileHTML).join('')}</div></section>`).join('');hydrate(g);fitTiles(g);
-  (async()=>{for(const n of vis)if(isMedia(n)&&hasCover(n.meta)&&!n.palTried)await findPalette(n);warmPreviews()})();
+  (async()=>{for(const n of vis)if(isMedia(n)&&hasCover(n.meta)&&!n.palTried)await findPalette(n);warmPreviews();warmLinks()})();
   const cur=vis.find(n=>n.id===activeId)||vis[0];tint(cur);$('#cnt').textContent=''}
 new ResizeObserver(()=>{if(VIEW==='tiles'){sizeTiles();fitTiles($('#tg'))}}).observe($('#tv'));
 try{document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='tiles')renderTiles()})}catch(e){}
@@ -1166,6 +1175,10 @@ async function playNote(n,el){if(!n||!el)return;const bl=n.blocks||[],a=bl.find(
   let pv=m.preview;if(!pv){pv=await findPreview(n);if(pv){n.meta.preview=pv;save(n)}}
   if(pv){el.dataset.src=pv;el.dataset.k='pv:'+n.id;return togglePlay(el)}
   const u=m.url||n.url;if(u)window.open(u,'_blank')}
+/* fetch missing link details once (e.g. a Pinterest link that only showed its address) */
+async function warmLinks(){for(const n of vis){const m=n.meta||(n.meta={});if(n.type!=='link'||m.lmTried||(n.title&&m.cover&&m.summary))continue;m.lmTried=true;
+  const r=await linkMeta(n.url).catch(()=>({}));if(r.title&&!n.title)n.title=String(r.title).slice(0,200);if(r.creator&&!m.creator)m.creator=String(r.creator).slice(0,120);
+  if(r.cover&&!m.cover)m.cover=httpsify(r.cover);if(r.summary&&!m.summary)m.summary=short(r.summary,400);save(n,true);if(r.title||r.cover||r.summary){if(ED&&ED.n===n)renderHead();else render(activeId)}}}
 /* look up song previews ahead of time, so a tap can play at once */
 async function warmPreviews(){for(const n of vis){if((n.type==='track'||n.type==='album'||(n.type==='link'&&siteOf(n.url).k==='applemusic'))&&!(n.meta||{}).preview&&!(n.meta||{}).pvTried){const pv=await findPreview(n);if(pv)n.meta.preview=pv;save(n)}}}
 
