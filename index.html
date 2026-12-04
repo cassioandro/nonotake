@@ -14,25 +14,6 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
-<script>
-/* iOS home-screen app fixes (same as Bookshelf): full screen height, and never leave the page shifted up. */
-(function(){
-  var r=document.documentElement;
-  function typing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-  function top0(){if(typing())return;if(window.scrollY||r.scrollTop||(document.body&&document.body.scrollTop)){window.scrollTo(0,0);r.scrollTop=0;if(document.body)document.body.scrollTop=0}}
-  function soon(){setTimeout(top0,60);setTimeout(top0,350)}
-  ['pageshow','focusout','orientationchange','resize','load'].forEach(function(e){addEventListener(e,soon)});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});
-  if(window.visualViewport)visualViewport.addEventListener('resize',soon);
-  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-  if(!sa)return;
-  var st=document.createElement('style');
-  st.textContent='html,body{height:var(--fh,100lvh)}.bg,.app,.sh,.ed,.dw,.lbx{bottom:auto!important;height:var(--fh,100lvh)!important}';
-  document.head.appendChild(st);
-  function f(){var h=innerHeight;if(innerWidth===screen.width&&innerHeight>=innerWidth)h=Math.max(h,screen.height);r.style.setProperty('--fh',h+'px')}
-  f();addEventListener('resize',f);addEventListener('pageshow',f);addEventListener('orientationchange',function(){setTimeout(f,300)});
-})();
-</script>
 <style>
 @property --c1{syntax:'<color>';inherits:true;initial-value:#1d2f8a}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#3a5bd0}
@@ -275,6 +256,29 @@ body.editing .app{visibility:hidden}
 </style>
 </head>
 <body>
+<script>
+/* iOS home-screen app (same fix as Bookshelf): the first layout can come out one status bar short, leaving a strip at the bottom.
+   This runs after the stylesheet so its full-screen height wins, and it re-measures shortly after launch. */
+(function(){
+  var r=document.documentElement;
+  function typing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+  function top0(){if(typing())return;if(window.scrollY||window.pageYOffset||r.scrollTop||(document.body&&document.body.scrollTop)){window.scrollTo(0,0);r.scrollTop=0;if(document.body)document.body.scrollTop=0}}
+  function soon(){setTimeout(top0,60);setTimeout(top0,350)}
+  ['pageshow','focusout','orientationchange','resize','load'].forEach(function(e){addEventListener(e,soon)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});
+  if(window.visualViewport)visualViewport.addEventListener('resize',soon);
+  setTimeout(top0,200);setTimeout(top0,800);
+  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(!sa)return;
+  var st=document.createElement('style');
+  st.textContent='html,body{height:var(--fh,100lvh)!important}.bg,.app,.sh,.ed,.dw,.lbx{bottom:auto!important;height:var(--fh,100lvh)!important}';
+  document.head.appendChild(st);
+  function f(){var h=innerHeight;if(innerWidth===screen.width&&innerHeight>=innerWidth)h=Math.max(h,screen.height);r.style.setProperty('--fh',h+'px')}
+  f();addEventListener('resize',f);addEventListener('pageshow',f);
+  addEventListener('orientationchange',function(){setTimeout(f,300)});
+  setTimeout(f,120);setTimeout(f,600);
+})();
+</script>
 <div class="bg" aria-hidden="true"><canvas id="fx"></canvas><div class="cvl" id="cvl"><img alt=""><img alt=""><img alt=""></div><i class="b4"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 
 <div class="app" id="app">
@@ -298,7 +302,7 @@ body.editing .app{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.0.1';
+const VERSION='1.0.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
