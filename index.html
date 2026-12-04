@@ -298,7 +298,7 @@ body.editing .app{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION='1.0.0';
+const VERSION='1.0.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -793,16 +793,20 @@ const SRC={
     const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=10&fields=key,title,author_name,first_publish_year,cover_i,subject`,sg);
     return(j.docs||[]).map(d=>({title:d.title,creator:(d.author_name||[])[0]||'',year:d.first_publish_year||null,cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',genre:(d.subject||[])[0]||'',url:'https://openlibrary.org'+d.key}))},
   async series(q,sg){const j=await getJSON(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,sg);return j.map(x=>tvmap(x.show))},
-  async movie(q,sg){return(await itunes(q,'movie','movie',sg)).map(movmap)},
-  async doc(q,sg){const[a,b]=await Promise.allSettled([itunes(q,'movie','movie',sg),getJSON(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,sg)]);
-    const mv=a.status==='fulfilled'?a.value.map(movmap):[],tv=b.status==='fulfilled'?b.value.map(x=>x.show).filter(s=>s.type==='Documentary').map(s=>({...tvmap(s),tag:t('series')})):[];
+  async movie(q,sg){const r=await wiki(q+' film',sg);return r.filter(x=>/\b(film|movie)\b/i.test(x.desc)&&!/\b(series|franchise|soundtrack|album|novel|book|actor|actress|director|filmography|awards?|ceremony)\b/i.test(x.desc))},
+  async doc(q,sg){const[a,b]=await Promise.allSettled([wiki(q+' documentary',sg),getJSON(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,sg)]);
     if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
-    const isD=x=>/document|belgesel/i.test(x.genre||'');return[...mv.filter(isD),...tv,...mv.filter(x=>!isD(x))]},
+    const wk=a.status==='fulfilled'?a.value.filter(x=>/documentar/i.test(x.desc)&&!/franchise|book|filmography/i.test(x.desc)):[];
+    const tv=b.status==='fulfilled'?b.value.map(x=>x.show).filter(s=>s.type==='Documentary').map(s=>({...tvmap(s),tag:'TVmaze'})):[];
+    const seen=new Set(wk.map(x=>x.title.toLowerCase()));return[...wk,...tv.filter(x=>!seen.has(x.title.toLowerCase()))]},
   async podcast(q,sg){return(await itunes(q,'podcast','podcast',sg)).map(r=>({title:r.collectionName,creator:r.artistName,year:null,cover:big(r.artworkUrl600||r.artworkUrl100),thumb:r.artworkUrl100,genre:r.primaryGenreName||'',extra:r.trackCount?t('eps',{n:r.trackCount}):'',url:r.collectionViewUrl||''}))},
   async album(q,sg){return(await itunes(q,'music','album',sg)).map(r=>({title:r.collectionName,creator:r.artistName,year:yr(r.releaseDate),cover:big(r.artworkUrl100),thumb:r.artworkUrl100,genre:r.primaryGenreName||'',extra:r.trackCount?t('tracks',{n:r.trackCount}):'',url:r.collectionViewUrl||''}))}
 };
+/* films and documentaries come from Wikipedia: poster, director, year and a short summary, no key needed */
+async function wiki(q,sg){const j=await getJSON('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=15&gsrnamespace=0&gsrsearch='+encodeURIComponent(q)+'&prop=pageimages|description|extracts&piprop=thumbnail&pithumbsize=700&pilicense=any&exintro=1&explaintext=1&exsentences=3&exlimit=15',sg);
+  return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const d=p.description||'',by=d.match(/\bby (.+)$/i),y=(p.title+' '+d).match(/\b(18|19|20)\d{2}\b/);
+    return{title:p.title.replace(/\s*\((?:[^)]*\b(?:film|movie|documentary|TV series|miniseries)\b[^)]*)\)\s*$/i,''),creator:by?by[1]:'',year:y?+y[0]:null,cover:p.thumbnail?p.thumbnail.source:'',thumb:p.thumbnail?p.thumbnail.source:'',summary:short(p.extract||''),genre:by?'':d.replace(/^\d{4}\s*/,''),desc:d,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),tag:y?'':d}})}
 function tvmap(s){const im=s.image||{};return{title:s.name,creator:(s.network&&s.network.name)||(s.webChannel&&s.webChannel.name)||'',year:yr(s.premiered),cover:httpsify(im.original||im.medium),thumb:httpsify(im.medium),summary:short(s.summary),genre:(s.genres||[])[0]||'',extra:s.status==='Ended'?t('ended'):s.status==='Running'?t('seasons'):'',url:s.url||''}}
-function movmap(r){return{title:r.trackName,creator:r.artistName||'',year:yr(r.releaseDate),cover:big(r.artworkUrl100),thumb:r.artworkUrl100,summary:short(r.longDescription||r.shortDescription),genre:r.primaryGenreName||'',url:r.trackViewUrl||''}}
 function openSearch(type){
   const s=sheet(`<h3>${t('find',{t:t(type).toLocaleLowerCase(LANG)}).replace(/^./,c=>c.toLocaleUpperCase(LANG))}</h3>
     <label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic(type)}</span></label>
