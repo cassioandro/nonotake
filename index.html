@@ -121,6 +121,9 @@ body.editing .app{visibility:hidden}
 .fit img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;flex:none}
 .fit.ytsq>img{position:absolute;left:50%;top:50%;height:104%!important;width:auto!important;max-width:none!important;max-height:none!important;transform:translate(-50%,-50%);object-fit:fill!important}
 .card.md.sq>img.cv.ytsq{transform:scale(1.04);transform-origin:50% 50%}
+/* video thumbnails are never cropped: the whole frame fits, a soft blur of it fills the rest */
+.tl .phf.vfit .fit img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.vbg{position:absolute;inset:-16px;background-size:cover;background-position:center;filter:blur(16px) brightness(.62) saturate(1.2)}
 .fit img.cov{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .card.fb.dr{background:var(--paper)}
 .card.fb .top2{position:absolute;left:14px;top:14px;display:flex;gap:6px}
@@ -531,7 +534,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.14.8';
+const VERSION='1.14.9';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -899,7 +902,8 @@ function tileHTML(n){
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:'',info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
-    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div class="phf"><div class="fit${ytBand(n)?' ytsq':''}"><img src="${esc(cv)}" alt="" ${ERR('this.parentNode.remove()')}></div>${sz==='s'?'':lab(st.i,st.name)}</div><div>${info}</div></div>${pb}`)}
+    const vf=isVideo(n);
+    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div class="phf${vf?' vfit':''}">${vf?`<div class="vbg" style="background-image:url('${esc(cv.replace('maxresdefault','mqdefault'))}')"></div>`:''}<div class="fit${ytBand(n)?' ytsq':''}"><img src="${esc(cv)}" alt="" ${ERR('this.parentNode.remove()')}></div>${sz==='s'?'':lab(st.i,st.name)}</div><div>${info}</div></div>${pb}`)}
   {const q=quoteOnly(n);if(q)return wrap('',`<div class="tc">${sz==='s'||sz==='q1'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(q.v)}</div>`}</div>${lab('quote',q.by||n.title||t('quote'))}`)}
   if(n.type==='quote')return wrap('',`<div class="tc">${sz==='s'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(n.q||'')}</div>`}</div>${lab('quote',n.by||t('quote'))}`);
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
@@ -933,7 +937,7 @@ function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let g
       if(ln>1){x.style.webkitLineClamp=String(ln-1);x.style.lineClamp=String(ln-1);done=true;break}
       if(x.tagName!=='H4'&&!x.classList.contains('tq')){x.style.display='none';done=true;break}}
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
-function fitCov(im){if(im.closest('.ytsq'))return;const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
+function fitCov(im){if(im.closest('.ytsq')||im.closest('.vfit'))return;const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
 document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest('.tl .fit'))fitCov(im)},true);
 function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);$$('.tl .fit img',root).forEach(im=>{if(im.complete)fitCov(im)});slideDirs()})}
 /* wide tiles slide vertically; the rest slide sideways, from the side of the screen they sit on */
