@@ -108,6 +108,7 @@ body.editing .app{visibility:hidden}
 .lpd{position:absolute;top:9px;right:10px;display:flex;gap:4px;z-index:2}.lpd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:background .3s}.lpd i.on{background:#fff}
 .lpt .lps{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto;box-shadow:none}
 .lpt.all{position:absolute;inset:0;z-index:0}.lpt.all .lps{background:none}.lpt .lpm{top:0;bottom:auto;padding:9px 11px 22px;background:linear-gradient(rgba(0,0,0,.62),transparent)}.lpt .lpm b{font-size:13px}.lpt .lpm span{display:none}
+.ul{color:#fff;font-weight:500;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:2px;cursor:pointer}
 .thg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;align-items:start}
 .thg img{width:100%;height:auto;border-radius:12px;display:block;background:rgba(255,255,255,.06)}
 .thg img:only-child{grid-column:1/-1}
@@ -539,7 +540,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.15.1';
+const VERSION='1.15.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -764,13 +765,18 @@ const URLG=new RegExp(`https?:\\/\\/[^\\s<>"']+|(?<![@\\w.\\/-])(?:www\\.)?(?:[a
 const fullUrl=m=>{const u=m.replace(/[).,;:!?'"]+$/,'');return/^https?:\/\//i.test(u)?u:'https://'+u};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 function noteLinks(n){if(n.type!=='note')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
+/* note text with its links shown short (site.com/page) and tappable */
+function linkHTML(t){t=String(t||'').trim();let out='',last=0;for(const m of t.matchAll(URLG)){const raw=m[0],u=fullUrl(raw),core=raw.slice(0,raw.length-(raw.length-raw.replace(/[).,;:!?'"]+$/,'').length));
+  let lb=core.replace(/^https?:\/\//i,'').replace(/^www\./i,'').replace(/\/$/,'');if(lb.length>34)lb=lb.slice(0,32)+'…';
+  out+=esc(t.slice(last,m.index))+`<span class="ul" data-open="${esc(u)}">${esc(lb)}</span>`+esc(raw.slice(core.length));last=m.index+raw.length}
+  return out+esc(t.slice(last))}
 const noUrls=t=>String(t||'').replace(URLG,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 /* each slider remembers where it is, so a redraw never jumps or skips a link */
 const ROT=new Map(),ROT_SHOW=1500,ROT_MOVE=600;
 const rotAt=(k,len)=>{const st=ROT.get(k);return st?st.i%len:0};
 function rotSty(n,k){return`data-k="${n.id+k}"`}
 function lpSlides(n,L,anchors,cap=true,i0=0){return L.map((u,k)=>{const p=(n.lp||{})[u]||{},tag=anchors?'a':'div';
-  return`<${tag} class="s${k===i0?' on':''}"${anchors?` href="${esc(u)}" target="_blank" rel="noopener"`:''}>${p.img?`<img src="${esc(p.img)}" alt="" decoding="async" onerror="this.remove()">`:`<div class="lpx">${esc(hostOf(u))}</div>`}${anchors?'<span class="tpp glk"></span>':GL(u)}${cap?`<div class="lpm"><b>${esc(p.t||hostOf(u))}</b><span>${ic('link')}${esc(hostOf(u))}</span></div>`:''}</${tag}>`}).join('')}
+  return`<${tag} class="s${k===i0?' on':''}"${anchors?` href="${esc(u)}" target="_blank" rel="noopener"`:''}>${p.img?`<img src="${esc(p.img)}" alt="" decoding="async" onerror="this.remove()">`:`<div class="lpx"></div>`}${anchors?'<span class="tpp glk"></span>':GL(u)}${cap?`<div class="lpm"><b>${esc(p.t||hostOf(u))}</b><span>${ic('link')}${esc(hostOf(u))}</span></div>`:''}</${tag}>`}).join('')}
 function lpHTML(n){const L=noteLinks(n);if(!L.length)return'';
   const i0=rotAt(n.id+'c',L.length);
   return`<div class="lps${L.length>1?' rot':''}" ${rotSty(n,'c')}>${lpSlides(n,L,true,true,i0)}${L.length>1?`<div class="lpd">${L.map((_,k)=>`<i class="${k===i0?'on':''}"></i>`).join('')}</div>`:''}</div>`}
@@ -821,7 +827,7 @@ function cardHTML(n,i){
   for(const b of n.blocks||[]){
     if(b.k==='photo'||b.k==='draw'){imgs.push(`<img data-b="${esc(b.b)}" class="${b.k==='draw'?'dr':''}" alt="">`);continue}
     flushImgs();
-    if(b.k==='text'&&noUrls(b.v))body+=`<p class="tx">${esc(noUrls(b.v))}</p>`;
+    if(b.k==='text'&&b.v.trim())body+=`<p class="tx">${linkHTML(b.v)}</p>`;
     else if(b.k==='check'&&b.items.length){const it=b.items,sh=it.slice(0,7);
       body+=`<div class="cli">${sh.map(x=>`<div class="row${x.d?' d':''}" data-b="${b.id}" data-it="${x.id}"><button class="ck" type="button" aria-label="✓">${ic('check')}</button><span>${esc(x.t)||'&nbsp;'}</span></div>`).join('')}${it.length>7?`<div class="more">${t('more',{n:it.length-7})}</div>`:''}</div>`}
     else if(b.k==='quote'&&b.v.trim())body+=`<blockquote class="bq">“${esc(b.v.trim())}”</blockquote>${b.by?`<p class="bqb">— ${esc(b.by)}</p>`:''}`;
@@ -921,13 +927,13 @@ function tileHTML(n){
   const aud0=bl.find(b=>b.k==='audio');
   if(n.type==='note'&&aud0&&!bl.some(b=>b.k==='photo')){const b=aud0,pk=bars(peaksOf(b,sz==='l'?64:sz==='s'||sz==='t'?12:32),8),tx0=bl.filter(x=>x.k==='text').map(x=>x.v.trim()).filter(Boolean)[0];
     return wrap('',`<div class="twv">${pk}<div class="wf">${pk}</div></div>${PB}${lab('voice',(n.title||tx0||t('voice'))+' · '+fmtDur(b.dur))}`)}
-  const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>noUrls(b.v)).filter(Boolean).join(' · '),NL=noteLinks(n);
+  const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>noUrls(b.v)).filter(Boolean).join(' · '),txtH=bl.filter(b=>b.k==='text'&&b.v.trim()).map(b=>linkHTML(b.v)).join(' · '),NL=noteLinks(n);
   const kind=items.length&&!txt?'list':'note',done=items.filter(x=>x.d).length;
   const photo=bl.find(b=>b.k==='photo');
   const aud=bl.find(b=>b.k==='audio');
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
   const body=sz==='s'?`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
-    :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txt&&(!list||sz!=='w')?`<p>${esc(txt)}</p>`:''}${list}</div>`;
+    :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txtH&&(!list||sz!=='w')?`<p>${txtH}</p>`:''}${list}</div>`;
   const labTxt=sz==='s'?(n.title||txt||t(kind)):items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
   /* notes with links: the text and every link take turns in one quick rotation */
