@@ -287,6 +287,9 @@ body.editing .app{visibility:hidden}
 .lnk{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--ink);font-size:14.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
 .hr{height:1px;background:var(--hair);margin:16px 0 18px}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
+.edd{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;margin-left:-12px;border-radius:999px;color:var(--mute);cursor:pointer}
+.edd:active{background:rgba(255,255,255,.08)}.edd .i{width:15px;height:15px}.edd i .i{width:12px;height:12px;opacity:.6}
+.edd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .tbar{position:fixed;left:50%;bottom:calc(max(18px,var(--sb)) + var(--kb));transform:translateX(-50%);z-index:45;display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(30,28,27,.78);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 40px -14px rgba(0,0,0,.6);transition:bottom .15s}
 .tbar button{width:48px;height:48px;display:grid;place-items:center;border-radius:99px}
 .tbar button:active{background:rgba(255,255,255,.14)}
@@ -540,7 +543,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.16.1';
+const VERSION='1.16.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -583,6 +586,8 @@ const P={
   cam2:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".7"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pen:'<path d="M14.5 5.5l4 4L8 20H4v-4z"/>',
   music:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   track:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
@@ -599,7 +604,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  find:'Find a {t}',manual:'Add “{q}” without details',noRes:'No results. You can still add it without details.',offline:'Search needs an internet connection.',typing:'Type a name…',searching:'Searching',
  read:['Want to read','Reading','Read'],watch:['To watch','Watching','Watched'],listen:['To listen','Listening','Listened'],
  openLink:'Open link',color:'Colour',pin:'Focus',unpin:'Unfocus',share:'Share as text',del:'Delete note',delQ:'Delete this note?',delY:'Delete',deleted:'Note deleted',undo:'Undo',
- created:'Created {d}',cancel:'Cancel',save:'Save',clear:'Clear',edit:'Edit',
+ created:'Created {d}',dateT:'Change date',cancel:'Cancel',save:'Save',clear:'Clear',edit:'Edit',
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
@@ -612,7 +617,7 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  find:'{t} ara',manual:'“{q}” bilgisiz ekle',noRes:'Sonuç yok. Yine de bilgisiz ekleyebilirsin.',offline:'Arama için internet gerekiyor.',typing:'Bir isim yaz…',searching:'Aranıyor',
  read:['Okunacak','Okunuyor','Okundu'],watch:['İzlenecek','İzleniyor','İzlendi'],listen:['Dinlenecek','Dinleniyor','Dinlendi'],
  openLink:'Bağlantıyı aç',color:'Renk',pin:'Odağa al',unpin:'Odaktan çıkar',share:'Metin olarak paylaş',del:'Notu sil',delQ:'Bu not silinsin mi?',delY:'Sil',deleted:'Not silindi',undo:'Geri al',
- created:'{d} oluşturuldu',cancel:'Vazgeç',save:'Kaydet',clear:'Temizle',edit:'Düzenle',
+ created:'{d} oluşturuldu',dateT:'Tarihi değiştir',cancel:'Vazgeç',save:'Kaydet',clear:'Temizle',edit:'Düzenle',
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
@@ -1199,7 +1204,12 @@ function openEditor(n,focus){
     <div class="tbar"><button data-add="text" aria-label="${t('note')}">${ic('text')}</button><button data-add="check" aria-label="${t('list')}">${ic('list')}</button><button data-add="quote" aria-label="${t('quote')}">${ic('quote')}</button><button data-add="photo" aria-label="${t('photo')}">${ic('photo')}</button><button data-add="draw" aria-label="${t('draw')}">${ic('draw')}</button><button data-add="audio" aria-label="${t('voice')}">${ic('voice')}</button></div>`;
   document.body.append(w);document.body.classList.add('editing');ED={n,w};tint(n);
   renderHead();renderBlocks();
-  $('#edFoot',w).textContent=t('created',{d:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})});
+  /* the date is tappable: pick another day and the note moves there (time of day kept) */
+  const ymd=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const footTxt=()=>t('created',{d:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})});
+  $('#edFoot',w).innerHTML=`<label class="edd">${ic('cal')}<span>${esc(footTxt())}</span><i>${ic('pen')}</i><input type="date" value="${ymd(n.created)}" aria-label="${t('dateT')}"></label>`;
+  $('#edFoot input',w).addEventListener('change',e=>{const v=e.target.value;if(!v)return;const[y,mo,d]=v.split('-').map(Number),dt=new Date(n.created||Date.now());dt.setFullYear(y,mo-1,d);
+    n.created=dt.getTime();n.tp=minTp()-1;save(n,true);$('#edFoot span',w).textContent=footTxt()});
   w.addEventListener('click',edClick);w.addEventListener('input',edInput);w.addEventListener('keydown',edKey);
   if(focus==='title'){const ti=$('.ttl',w);ti&&ti.focus()}
   if(focus==='quote'){const q=$('.qta',w);q&&q.focus()}
