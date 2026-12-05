@@ -345,6 +345,20 @@ button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer
 .lps.pg>.s{position:absolute;inset:0;display:grid;align-content:start;gap:inherit;white-space:normal;overflow:visible}
 .lps.rot.pg .s.on,.lps.rot.pg .s.was{transition-duration:.8s}
 .tl .tli.pg>.s{display:grid;gap:3px;white-space:normal;overflow:visible}
+button.brand{border:0;color:inherit;cursor:pointer}.brand .mi{display:grid;place-items:center;width:18px;height:18px}.brand .mi .i{width:16px;height:16px}
+body.still .tl .lv,body.still .tl .lv.xl,body.still .tl .lv.xr{left:0;top:0;width:200%;height:100%;animation:none;transform:none;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+body.still .tl .lv>div,body.still .tl .lv.xl>div,body.still .tl .lv.xr>div{top:0;left:0;width:50%;height:100%}
+body.still .tl .lv>div+div,body.still .tl .lv.xl>div+div,body.still .tl .lv.xr>div+div{top:0;left:50%}
+body.still .tl .lv.flip{transform:translateX(-50%)}
+body.still .lps.rot .s,body.still .lps.rot.dl .s,body.still .lps.rot.dy .s{transform:translateX(100%)}
+body.still .lps.rot .s.was,body.still .lps.rot.dl .s.was,body.still .lps.rot.dy .s.was{transform:translateX(-100%)}
+body.still .lps.rot.rev .s{transform:translateX(-100%)}body.still .lps.rot.rev .s.was{transform:translateX(100%)}
+body.still .lps.rot .s.on{transform:none}
+body.still .lps.rot,body.still .tl.live{touch-action:pan-y}
+body.still .lps .lpd,body.still .tl>.lpd.sd{position:absolute;top:auto;right:auto;bottom:9px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:5px}
+body.still .lpd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}body.still .lpd i.on{background:#fff}
+body.still .card .stop .lpd{display:none}
+body.still .tl .lps .lpd,body.still .tl>.lpd.sd{bottom:auto;top:8px;left:auto;right:9px;transform:none}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
 .edd{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;margin-left:-12px;border-radius:999px;color:var(--mute);cursor:pointer}
 .edd:active{background:rgba(255,255,255,.08)}.edd .i{width:15px;height:15px}.edd i .i{width:12px;height:12px;opacity:.6}
@@ -581,7 +595,7 @@ body.splash .app{opacity:0}
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><i></i>nonotake</div>
+    <button class="brand" id="motBtn" type="button" aria-label="Motion"><span class="mi"></span>nonotake</button>
     <button class="flt" id="flt" type="button"><span id="fltT"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     <button class="vb" id="viewBtn" type="button" aria-label="View"></button>
     <button class="mb" id="menuBtn" type="button" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -602,7 +616,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.19.5';
+const VERSION='1.20.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -649,6 +663,8 @@ const P={
   cam2:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".7"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  motion:'<path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17.5 2.8v3.8h-3.8M6.5 21.2v-3.8h3.8"/>',
+  still:'<rect x="6.5" y="5.5" width="3.6" height="13" rx="1.2"/><rect x="13.9" y="5.5" width="3.6" height="13" rx="1.2"/>',
   copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   pen:'<path d="M14.5 5.5l4 4L8 20H4v-4z"/>',
@@ -672,7 +688,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- place:'Place',places:'Places',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ place:'Place',places:'Places',motOn:'Motion on',motOff:'Motion off · swipe to browse',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
@@ -685,7 +701,7 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- place:'Yer',places:'Yerler',setAdd:'{n} tanesini tek kart yap',add1:'Ekle',setPick:'Birden çok seçmek için + işaretine dokun',addMore:'Daha ekle',kNote:'Not',idea:'Fikir',prompt:'Prompt',secret:'Gizli',ideas:'Fikirler',prompts:'Promptlar',secrets:'Gizliler',locked:'Kilitli · açmak için dokun',pinNew:'6 haneli bir PIN seç',pinAgain:'PIN’ini onayla',pinAgainS:'Onaylamak için aynı 6 rakamı tekrar yaz.',pinDiffS:'İki PIN aynı değildi. PIN’i yeniden seç.',lockedT:'Kilitlendi',step:'Adım {a} / 2',pinEnter:'PIN’ini gir',pinWrong:'Yanlış PIN',pinDiff:'İki PIN aynı değil, tekrar dene',pinWarn:'Gizli notlar bu telefonda bu PIN ile şifrelenir. PIN’i unutursan açılamazlar.',pinChange:'Gizli PIN’i değiştir',pinOld:'Şu anki PIN',pinDone:'PIN değişti',secOnly:'Gizli notlarda sadece yazı ve liste olabilir',copyP:'Kopyala',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Üstte',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ place:'Yer',places:'Yerler',motOn:'Hareket açık',motOff:'Hareket kapalı · kaydırarak gez',setAdd:'{n} tanesini tek kart yap',add1:'Ekle',setPick:'Birden çok seçmek için + işaretine dokun',addMore:'Daha ekle',kNote:'Not',idea:'Fikir',prompt:'Prompt',secret:'Gizli',ideas:'Fikirler',prompts:'Promptlar',secrets:'Gizliler',locked:'Kilitli · açmak için dokun',pinNew:'6 haneli bir PIN seç',pinAgain:'PIN’ini onayla',pinAgainS:'Onaylamak için aynı 6 rakamı tekrar yaz.',pinDiffS:'İki PIN aynı değildi. PIN’i yeniden seç.',lockedT:'Kilitlendi',step:'Adım {a} / 2',pinEnter:'PIN’ini gir',pinWrong:'Yanlış PIN',pinDiff:'İki PIN aynı değil, tekrar dene',pinWarn:'Gizli notlar bu telefonda bu PIN ile şifrelenir. PIN’i unutursan açılamazlar.',pinChange:'Gizli PIN’i değiştir',pinOld:'Şu anki PIN',pinDone:'PIN değişti',secOnly:'Gizli notlarda sadece yazı ve liste olabilir',copyP:'Kopyala',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Üstte',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -876,9 +892,32 @@ async function warmNoteLinks(){keepImgs();if(lpBusy)return;lpBusy=true;try{for(c
     lp[u]={t:r.title?String(r.title).slice(0,140):'',img:r.cover?httpsify(r.cover):'',k:st.k};ch=true;save(n,true);if(!(ED&&ED.n===n))refreshNote(n)}
   if(ch)save(n,true)}}finally{lpBusy=false}}
 function refreshNote(n){if(VIEW==='tiles'){const el=$(`#tg .tl[data-id="${n.id}"]`);if(el){const d=document.createElement('div');d.innerHTML=tileHTML(n);const nu=d.firstElementChild;el.replaceWith(nu);hydrate(nu.parentNode);fitTiles(nu.parentNode)}return}
-  const i=vis.indexOf(n),el=track.children[i];if(i<0||!el)return;const d=document.createElement('div');d.innerHTML=cardHTML(n,i);const nu=d.firstElementChild;if(el.classList.contains('on'))nu.classList.add('on');el.replaceWith(nu);hydrate(nu);requestAnimationFrame(()=>pageCards(nu.parentNode))}
+  const i=vis.indexOf(n),el=track.children[i];if(i<0||!el)return;const d=document.createElement('div');d.innerHTML=cardHTML(n,i);const nu=d.firstElementChild;if(el.classList.contains('on'))nu.classList.add('on');el.replaceWith(nu);hydrate(nu);requestAnimationFrame(()=>{pageCards(nu.parentNode);stillDots(nu.parentNode)})}
+/* ---------- still mode: nothing turns by itself; swipe sideways like a carousel, dots show where you are ---------- */
+let STILL=(()=>{try{return localStorage.getItem('nn-still')==='1'}catch(e){return false}})();
+function paintMot(){const b=$('#motBtn');if(b){$('.mi',b).innerHTML=ic(STILL?'still':'motion');b.setAttribute('aria-pressed',String(STILL))}document.body.classList.toggle('still',STILL)}
+function stillDots(root){$$('.lpd.sd',root||document).forEach(x=>x.remove());$$('.lv.flip',root||document).forEach(x=>x.classList.remove('flip'));if(!STILL)return;
+  for(const el of $$('.lps.rot',root||document)){if(el.querySelector(':scope>.lpd'))continue;const sl=[...el.children].filter(c=>c.classList.contains('s'));if(sl.length<2)continue;
+    const d=document.createElement('div');d.className='lpd sd';d.innerHTML=sl.map(c=>`<i class="${c.classList.contains('on')?'on':''}"></i>`).join('');el.append(d)}
+  for(const lv of $$('.tl.live .lv',root||document)){const tl=lv.closest('.tl');if(tl.querySelector(':scope>.lpd'))continue;const d=document.createElement('div');d.className='lpd sd';d.innerHTML='<i class="on"></i><i></i>';tl.append(d)}}
+function toggleStill(){STILL=!STILL;try{localStorage.setItem('nn-still',STILL?'1':'0')}catch(e){}paintMot();stillDots();toast(t(STILL?'motOff':'motOn'))}
+function dotsOf(el){return el.classList.contains('lv')?el.closest('.tl').querySelector(':scope>.lpd'):el.querySelector(':scope>.lpd')}
+function swipeTo(el,dir){
+  if(el.classList.contains('lv')){const on=el.classList.contains('flip');if((dir>0&&on)||(dir<0&&!on))return false;el.classList.toggle('flip',dir>0);const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===(dir>0?1:0)));return true}
+  const sl=[...el.children].filter(c=>c.classList.contains('s'));const cur=Math.max(0,sl.findIndex(c=>c.classList.contains('on'))),ni=cur+dir;if(ni<0||ni>=sl.length)return false;
+  el.classList.toggle('rev',dir<0);void el.offsetWidth;sl.forEach((c,j)=>{c.classList.toggle('on',j===ni);c.classList.toggle('was',j===cur)});
+  const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===ni));const k=el.dataset.k;if(k){const st=ROT.get(k)||{};st.i=ni;ROT.set(k,st)}return true}
+let SWP=null,eatUntil=0;
+document.addEventListener('pointerdown',e=>{if(!STILL)return;const el=e.target.closest('.lps.rot,.tl.live .lv')||(e.target.closest('.tl.live')||{querySelector:()=>null}).querySelector('.lv');if(!el)return;SWP={el,x:e.clientX,y:e.clientY,done:false}},{passive:true});
+document.addEventListener('pointermove',e=>{if(!SWP||SWP.done)return;const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y;
+  if(Math.abs(dx)>26&&Math.abs(dx)>Math.abs(dy)*1.3){SWP.done=true;const dir=dx<0?1:-1;const moved=swipeTo(SWP.el,dir);
+    /* past the last picture of a card, the next card comes */
+    if(!moved&&SWP.el.closest('.card')){const c=SWP.el.closest('.card');if(+c.dataset.i===active)center(Math.max(0,Math.min(vis.length-1,active+dir)),true)}
+    eatUntil=Date.now()+450}},{passive:true});
+document.addEventListener('pointerup',()=>{SWP=null},{passive:true});document.addEventListener('pointercancel',()=>{SWP=null},{passive:true});
+document.addEventListener('click',e=>{if(Date.now()<eatUntil){e.preventDefault();e.stopPropagation()}},true);
 /* one clock moves every slider, one link at a time, in order; each link stays still for a second */
-setInterval(()=>{if(document.hidden)return;const now=Date.now();
+setInterval(()=>{if(document.hidden||STILL)return;const now=Date.now();
   for(const el of document.querySelectorAll('.rot')){const sl=[...el.children].filter(c=>c.classList.contains('s'));if(sl.length<2)continue;const k=el.dataset.k;
     let st=ROT.get(k);if(!st){st={i:Math.max(0,sl.findIndex(c=>c.classList.contains('on'))),next:now+(+el.dataset.show||ROT_SHOW)+hashN(k)%900};ROT.set(k,st)}
     if(el.closest('.playing')||el.closest('.edit')){st.next=now+ROT_SHOW;continue}
@@ -940,7 +979,7 @@ function render(focus){
   if(VIEW==='tiles'){$('#stage').hidden=true;$('#tv').hidden=empty;if(empty){$('#tg').innerHTML='';tint(null);return}renderTiles();return}
   $('#tv').hidden=true;
   if(empty){active=-1;track.innerHTML='';tint(null);return}
-  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);requestAnimationFrame(()=>pageCards(track));setTimeout(warmLinks,400);setTimeout(warmNoteLinks,600);
+  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);requestAnimationFrame(()=>{pageCards(track);stillDots(track)});setTimeout(warmLinks,400);setTimeout(warmNoteLinks,600);
   let i=vis.findIndex(n=>n.id===(focus||activeId));if(i<0)i=clamp(active,0,vis.length-1);
   active=-1;sizeCards();center(i,false);
 }
@@ -1065,7 +1104,7 @@ for(const c of el.querySelectorAll('.tc,.inf,.back')){let guard=40;
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
 function fitCov(im){if(im.closest('.ytsq')||im.closest('.vfit'))return;const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
 document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest('.tl .fit'))fitCov(im)},true);
-function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);$$('.tl .fit img',root).forEach(im=>{if(im.complete)fitCov(im)});slideDirs()})}
+function fitTiles(root){requestAnimationFrame(()=>{setTimeout(()=>stillDots(root),0);$$('.tl',root).forEach(fitTile);$$('.tl .fit img',root).forEach(im=>{if(im.complete)fitCov(im)});slideDirs()})}
 /* wide tiles slide vertically; the rest slide sideways, from the side of the screen they sit on */
 function slideDirs(){const g=$('#tg');if(!g)return;const gr=g.getBoundingClientRect(),mid=gr.left+gr.width/2;
   $$('.tl.live',g).forEach(el=>{const lv=$('.lv',el);if(!lv)return;const r=el.getBoundingClientRect(),wide=r.width>r.height*1.15;
@@ -1826,7 +1865,7 @@ function openMenu(){
     const l=e.target.closest('[data-l]');if(l){LANG=l.dataset.l;try{localStorage.setItem('nn-lang',LANG)}catch(x){}closeSheet(s);applyLang();render();return}
     const m=e.target.closest('[data-m]');if(!m)return;closeSheet(s);if(m.dataset.m==='backup')backup();else if(m.dataset.m==='pin')changePin();else{const f=$('#restoreIn');f.value='';f.click()}});
 }
-$('#menuBtn').onclick=openMenu;
+$('#menuBtn').onclick=openMenu;$('#motBtn').onclick=toggleStill;paintMot();
 const b2d=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function backup(){const blobs={};for(const n of notes)for(const b of n.blocks||[])if(b.b&&!blobs[b.b]){const bl=await blobGet(b.b).catch(()=>null);if(bl)blobs[b.b]=await b2d(bl)}
   const data=JSON.stringify({app:'nonotake',v:1,at:new Date().toISOString(),notes:notes.map(n=>n.kind==='secret'?{...n,blocks:[],_open:undefined}:n),blobs,lock:LK.get()});
