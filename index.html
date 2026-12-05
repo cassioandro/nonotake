@@ -583,7 +583,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.18.4';
+const VERSION='1.18.5';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -818,6 +818,16 @@ const TLDS='com|net|org|edu|gov|info|biz|app|dev|io|ai|co|me|design|studio|art|x
 const URLG=new RegExp(`https?:\\/\\/[^\\s<>"']+|(?<![@\\w.\\/-])(?:www\\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${TLDS})(?![\\w-])(?:\\/[^\\s<>"']*)?`,'gi');
 const fullUrl=m=>{const u=m.replace(/[).,;:!?'"]+$/,'');return/^https?:\/\//i.test(u)?u:'https://'+u};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+/* a title made from the note itself when none was typed: up to 3 words, at most 15 letters */
+const STOPW=new Set('a an the and or of to in on for with at by from is are was be it this that these those my our your ve ile bir bu şu o da de ki için gibi çok daha en mi ne'.split(' '));
+function autoTitle(n){if(n.type!=='note'||n.kind==='secret')return'';let src='';
+  for(const b of n.blocks||[]){if((b.k==='text'||b.k==='quote')&&noUrls(b.v||'').trim()){src=noUrls(b.v);break}if(b.k==='check'&&b.items.some(i=>i.t.trim())){src=b.items.map(i=>i.t).filter(Boolean).join(' ');break}}
+  if(!src){const L=noteLinks(n);return L.length?hostOf(L[0]):''}
+  const line=src.split('\n').find(l=>l.trim())||'';let w=line.replace(/[^\p{L}\p{N}\s'’&-]/gu,' ').split(/\s+/).filter(Boolean);
+  while(w.length>1&&STOPW.has(w[0].toLocaleLowerCase(LANG)))w.shift();
+  let out='';for(const x of w.slice(0,3)){const nx=out?out+' '+x:x;if(nx.length>15)break;out=nx}
+  if(!out&&w[0])out=w[0].slice(0,14)+'…';return out?out.charAt(0).toLocaleUpperCase(LANG)+out.slice(1):''}
+function fillTitle(n){if(n.title&&n.title.trim()&&!n.autoT)return false;const a=autoTitle(n);if(!a||a===n.title)return false;n.title=a;n.autoT=true;return true}
 const realLink=m=>/^(https?:\/\/|www\.)/i.test(m)||!/[A-Z]/.test(m);
 /* prompts are text to copy: their words are never turned into link previews */
 function noteLinks(n){if(n.type!=='note'||n.kind==='secret'||n.kind==='prompt')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){if(!realLink(m))continue;const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
@@ -1314,7 +1324,7 @@ function edInput(e){const{n}=ED,el=e.target;
   if(el.classList.contains('qta')){const bk=el.closest('.qbk');if(bk){findB(bk.dataset.id).v=el.value}else n.q=el.value;autoGrow(el);save(n);return}
   if(el.dataset.qby){findB(el.closest('.qbk').dataset.id).by=el.value;save(n);return}
   if(el.classList.contains('qin')){n[el.dataset.f]=el.value;save(n);return}
-  if(el.classList.contains('ttl')){n.title=el.value.replace(/\n/g,' ');autoGrow(el);save(n);return}
+  if(el.classList.contains('ttl')){n.title=el.value.replace(/\n/g,' ');n.autoT=!n.title.trim();autoGrow(el);save(n);return}
   if(el.classList.contains('tb')){const b=findB(el.closest('.blk').dataset.id);b.v=el.value;autoGrow(el);save(n);return}
   if(el.classList.contains('ci')){const b=findB(el.closest('.blk').dataset.id),it=b.items.find(x=>x.id===el.closest('.row').dataset.it);it.t=el.value;save(n)}}
 function edKey(e){const el=e.target;
@@ -1354,6 +1364,7 @@ function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   // tidy: empty text blocks and empty list items go away (keep one text block in a plain note)
   n.blocks=n.blocks.filter(b=>!((b.k==='text'||b.k==='quote')&&!(b.v||'').trim()));n.blocks.forEach(b=>{if(b.k==='check')b.items=b.items.filter(i=>i.t.trim())});n.blocks=n.blocks.filter(b=>!(b.k==='check'&&!b.items.length));
   w.remove();ED=null;document.body.classList.remove('editing');
+  fillTitle(n);
   if(isEmpty(n)){notes=notes.filter(x=>x!==n);dbDel(n.id).catch(()=>{});render();return}
   save(n,true);if(n.kind==='secret'){relock(n);KEY=null}render(n.id)}
 function openMore(){const{n}=ED;
@@ -1803,6 +1814,7 @@ splash();
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
   notes.filter(n=>n.type==='doc').forEach(n=>{n.meta=n.meta||{};n.meta.doc=1;n.type=n.meta.tvm?'series':'movie';dbPut(n).catch(()=>{})});
   notes.filter(n=>n.type==='quote').forEach(n=>{n.type='note';n.blocks=[blk('quote',{v:n.q||'',by:[n.by,n.src].filter(Boolean).join(', ')}),...n.blocks];delete n.q;delete n.by;delete n.src;dbPut(n).catch(()=>{})});
+  notes.forEach(n=>{if(!(n.title||'').trim()&&fillTitle(n))dbPut(n).catch(()=>{})});
   const miss=notes.filter(n=>typeof n.tp!=='number').sort((a,b)=>(a.created||0)-(b.created||0));let mt=minTp();miss.forEach(n=>{n.tp=--mt;dbPut(n).catch(()=>{})});
   render();
 })();
