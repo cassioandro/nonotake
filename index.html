@@ -583,7 +583,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.18.5';
+const VERSION='1.18.6';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1237,7 +1237,7 @@ function openAdd(){
   s.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const k=b.dataset.k;
     if(k==='photo'){pickPhotos(null);closeSheet(s);return}
     closeSheet(s);
-    if(k==='note')addNote(newNote('note',{blocks:[blk('text',{v:''})]}),'title');
+    if(k==='note')addNote(newNote('note',{blocks:[blk('text',{v:''})]}),'text');
     else if(k==='list')addNote(newNote('note',{blocks:[blk('check',{items:[{id:uid(),t:'',d:false}]})]}),'list');
     else if(k==='draw')openDraw(null,async(b)=>{addNote(newNote('note',{blocks:[b]}),true)});
     else if(k==='stash')openStash();
@@ -1282,6 +1282,7 @@ async function openEditor(n,focus){
     n.created=dt.getTime();n.tp=minTp()-1;save(n,true);$('#edFoot span',w).textContent=footTxt()});
   w.addEventListener('click',edClick);w.addEventListener('input',edInput);w.addEventListener('keydown',edKey);
   if(focus==='title'){const ti=$('.ttl',w);ti&&ti.focus()}
+  if(focus==='text'){const tb=$('.tb',w);tb&&tb.focus()}
   if(focus==='quote'){const q=$('.qta',w);q&&q.focus()}
   if(focus==='list'){const ci=$('.ci',w);ci&&ci.focus()}
 }
