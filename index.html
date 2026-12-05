@@ -119,6 +119,8 @@ body.editing .app{visibility:hidden}
 .card.fb{background:color-mix(in srgb,var(--tc,#222) 45%,#0c0c0c)}
 .fit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
 .fit img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;flex:none}
+.fit.ytsq>img{position:absolute;left:50%;top:50%;width:auto!important;height:auto!important;min-width:136%;min-height:102%;max-width:none!important;max-height:none!important;transform:translate(-50%,-50%);object-fit:fill!important}
+.card.md.sq>img.cv.ytsq{transform:scale(1.04);transform-origin:50% 50%}
 .fit img.cov{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .card.fb.dr{background:var(--paper)}
 .card.fb .top2{position:absolute;left:14px;top:14px;display:flex;gap:6px}
@@ -529,7 +531,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.14.6';
+const VERSION='1.14.7';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -787,7 +789,7 @@ function cardHTML(n,i){
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
   if(n.type==='link'&&isSquare(n)&&linkCover(n)){const m=n.meta||{},st=siteOf(n.url);
     /* songs and pins: the square picture runs edge to edge, like an album card */
-    return`<div class="card md sq" data-i="${i}" style="--tc:${st.c}"><img class="cv" src="${esc(linkCover(n))}" alt="" onerror="this.remove()">${PLAYABLE.includes(st.k)?PB.replace('pp tpp','pp tpp mid'):''}
+    return`<div class="card md sq" data-i="${i}" style="--tc:${st.c}"><img class="cv${ytBand(n)?' ytsq':''}" src="${esc(linkCover(n))}" alt="" onerror="this.remove()">${PLAYABLE.includes(st.k)?PB.replace('pp tpp','pp tpp mid'):''}
       <div class="ov"><div><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span></div><h2>${esc(linkTitle(n))}</h2>${m.creator||m.summary?`<p class="mt">${esc([m.creator,m.summary].filter(Boolean).join(' · '))}</p>`:''}</div></div>`}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url);
     return`<div class="card nt lk" data-i="${i}" style="--tc:${st.c}"><div class="in"><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span>${linkCover(n)?`<div class="lkw"><img class="lki${isVideo(n)?' vid':''}${isSquare(n)?' sqi':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}>${PLAYABLE.includes(st.k)?PB:''}</div>`:''}<h2>${esc(linkTitle(n))}</h2>${m.creator?`<p class="lkc">${esc(m.creator)}</p>`:''}${m.summary?`<p class="tx">${esc(m.summary)}</p>`:''}</div></div>`}
@@ -869,6 +871,8 @@ const PLAYABLE=['youtube','vimeo','spotify','applemusic','ytmusic','soundcloud']
 function defSize(n){const bl=n.blocks||[];if(isSquare(n))return'q2';if(isMedia(n))return't';if(n.type==='link')return isVideo(n)?'w':(n.meta||{}).cover?'m':'w';if(n.type==='quote')return'w';
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw'))return'm';if(bl.length&&bl.every(b=>b.k==='audio'))return'w';if(hasList(n))return'm';return'w'}
 const isMusic=n=>n.type==='track'||n.type==='album'||(n.type==='link'&&['spotify','applemusic','soundcloud','ytmusic'].includes(siteOf(n.url||'').k));
+/* a YouTube Music song we couldn't match: its YouTube thumbnail has the square art between dark side bands */
+const ytBand=n=>n.type==='link'&&siteOf(n.url||'').k==='ytmusic'&&/i\.ytimg\.com/.test(linkCover(n)||'');
 const isSquare=n=>isMusic(n)||(n.type==='link'&&siteOf(n.url||'').k==='pinterest');
 const sizesFor=n=>isSquare(n)?['q1','q2','q4']:isVideo(n)?['w','l']:SIZES;
 const sizeOf=n=>sizesFor(n).includes(n.ts)?n.ts:defSize(n);
@@ -895,7 +899,7 @@ function tileHTML(n){
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:'',info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
-    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div class="phf"><div class="fit"><img src="${esc(cv)}" alt="" ${ERR('this.parentNode.remove()')}></div>${sz==='s'?'':lab(st.i,st.name)}</div><div>${info}</div></div>${pb}`)}
+    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div class="phf"><div class="fit${ytBand(n)?' ytsq':''}"><img src="${esc(cv)}" alt="" ${ERR('this.parentNode.remove()')}></div>${sz==='s'?'':lab(st.i,st.name)}</div><div>${info}</div></div>${pb}`)}
   {const q=quoteOnly(n);if(q)return wrap('',`<div class="tc">${sz==='s'||sz==='q1'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(q.v)}</div>`}</div>${lab('quote',q.by||n.title||t('quote'))}`)}
   if(n.type==='quote')return wrap('',`<div class="tc">${sz==='s'?`<div class="big">${ic('quote')}</div>`:`<div class="tq">${esc(n.q||'')}</div>`}</div>${lab('quote',n.by||t('quote'))}`);
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw')){const f=bl[0],dr=f.k==='draw';
@@ -929,7 +933,7 @@ function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let g
       if(ln>1){x.style.webkitLineClamp=String(ln-1);x.style.lineClamp=String(ln-1);done=true;break}
       if(x.tagName!=='H4'&&!x.classList.contains('tq')){x.style.display='none';done=true;break}}
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
-function fitCov(im){const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
+function fitCov(im){if(im.closest('.ytsq'))return;const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
 document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest('.tl .fit'))fitCov(im)},true);
 function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);$$('.tl .fit img',root).forEach(im=>{if(im.complete)fitCov(im)});slideDirs()})}
 /* wide tiles slide vertically; the rest slide sideways, from the side of the screen they sit on */
