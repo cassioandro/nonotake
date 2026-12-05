@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v43';
+const V = 'nonotake-v44';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
@@ -17,6 +17,12 @@ self.addEventListener('activate', e => {
 });
 
 const COVER_HOST = /^(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|static\.tvmaze\.com|.*\.mzstatic\.com|upload\.wikimedia\.org|i\.ytimg\.com|i\.pinimg\.com|.*\.cdninstagram\.com|.*\.microlink\.io)$/;
+
+let trimming = false;
+async function trim(c) {
+  if (trimming) return; trimming = true;
+  try { const keys = await c.keys(); for (let i = 0; i < keys.length - 900; i++) await c.delete(keys[i]); } finally { trimming = false; }
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -47,17 +53,20 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Covers and posters: once downloaded they stay on the phone.
-  if (COVER_HOST.test(url.hostname) || /(^|\.)archive\.org$/.test(url.hostname)) {
+  // Covers, posters and link previews (any picture from another site): once downloaded they stay on the phone.
+  const isPic = req.destination === 'image' || COVER_HOST.test(url.hostname) || /(^|\.)archive\.org$/.test(url.hostname);
+  if (isPic && url.hostname !== 's.wordpress.com') {
     e.respondWith(caches.open(COV).then(async c => {
       const hit = await c.match(req.url);
       if (hit) return hit;
       let res = null;
-      try { res = await fetch(req.url, { mode: 'cors', credentials: 'omit' }); } catch (_) {}
-      if (!res || !res.ok) { try { res = await fetch(req.url, { mode: 'no-cors' }); } catch (_) { return Response.error(); } }
-      if (res.ok || res.type === 'opaque') c.put(req.url, res.clone());
+      try { res = await fetch(req.url, { mode: 'cors', credentials: 'omit' }); }
+      catch (_) { try { res = await fetch(req.url, { mode: 'no-cors' }); } catch (__) { return Response.error(); } }
+      // a missing picture (404) is passed on, never kept, so the page can fall back
+      if (res.ok || res.type === 'opaque') { c.put(req.url, res.clone()); trim(c); }
       return res;
     }));
+    return;
   }
   // Everything else (searching) goes straight to the network.
 });
