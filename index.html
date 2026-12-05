@@ -583,7 +583,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.18.3';
+const VERSION='1.18.4';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -818,13 +818,15 @@ const TLDS='com|net|org|edu|gov|info|biz|app|dev|io|ai|co|me|design|studio|art|x
 const URLG=new RegExp(`https?:\\/\\/[^\\s<>"']+|(?<![@\\w.\\/-])(?:www\\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${TLDS})(?![\\w-])(?:\\/[^\\s<>"']*)?`,'gi');
 const fullUrl=m=>{const u=m.replace(/[).,;:!?'"]+$/,'');return/^https?:\/\//i.test(u)?u:'https://'+u};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-function noteLinks(n){if(n.type!=='note'||n.kind==='secret')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
+const realLink=m=>/^(https?:\/\/|www\.)/i.test(m)||!/[A-Z]/.test(m);
+/* prompts are text to copy: their words are never turned into link previews */
+function noteLinks(n){if(n.type!=='note'||n.kind==='secret'||n.kind==='prompt')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){if(!realLink(m))continue;const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
 /* note text with its links shown short (site.com/page) and tappable */
-function linkHTML(t){t=String(t||'').trim();let out='',last=0;for(const m of t.matchAll(URLG)){const raw=m[0],u=fullUrl(raw),core=raw.slice(0,raw.length-(raw.length-raw.replace(/[).,;:!?'"]+$/,'').length));
+function linkHTML(t){t=String(t||'').trim();let out='',last=0;for(const m of t.matchAll(URLG)){if(!realLink(m[0]))continue;const raw=m[0],u=fullUrl(raw),core=raw.slice(0,raw.length-(raw.length-raw.replace(/[).,;:!?'"]+$/,'').length));
   let lb=core.replace(/^https?:\/\//i,'').replace(/^www\./i,'').replace(/\/$/,'');if(lb.length>34)lb=lb.slice(0,32)+'…';
   out+=esc(t.slice(last,m.index))+`<span class="ul" data-open="${esc(u)}">${esc(lb)}</span>`+esc(raw.slice(core.length));last=m.index+raw.length}
   return out+esc(t.slice(last))}
-const noUrls=t=>String(t||'').replace(URLG,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+const noUrls=t=>String(t||'').replace(URLG,m=>realLink(m)?'':m).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 /* each slider remembers where it is, so a redraw never jumps or skips a link */
 const ROT=new Map(),ROT_SHOW=1500,ROT_MOVE=600;
 const rotAt=(k,len)=>{const st=ROT.get(k);return st?st.i%len:0};
@@ -837,7 +839,7 @@ function lpHTML(n){const L=noteLinks(n);if(!L.length)return'';
 const KEEP=new Map();
 function keepImgs(){for(const n of notes)for(const p of Object.values(n.lp||{}))if(p.img&&!KEEP.has(p.img)){const im=new Image();im.decoding='async';im.src=p.img;KEEP.set(p.img,im)}}
 let lpBusy=false;
-async function warmNoteLinks(){keepImgs();if(lpBusy)return;lpBusy=true;try{for(const n of notes.slice()){const L=noteLinks(n);if(!L.length&&!n.lp)continue;
+async function warmNoteLinks(){keepImgs();if(lpBusy)return;lpBusy=true;try{for(const n of notes.slice()){const L=noteLinks(n);if(!L.length&&n.lp&&Object.keys(n.lp).length){n.lp={};save(n,true);refreshNote(n);continue}if(!L.length&&!n.lp)continue;
   const lp=n.lp||(n.lp={});let ch=false;for(const k of Object.keys(lp))if(!L.includes(k)){delete lp[k];ch=true}
   for(const u of L){if(lp[u])continue;const st=siteOf(u),yid=ytId(u);let r={};
     if(yid)r={title:'',cover:`https://i.ytimg.com/vi/${yid}/hqdefault.jpg`};
@@ -885,7 +887,7 @@ function cardHTML(n,i){
   for(const b of n.blocks||[]){
     if(b.k==='photo'||b.k==='draw'){imgs.push(`<img data-b="${esc(b.b)}" class="${b.k==='draw'?'dr':''}" alt="">`);continue}
     flushImgs();
-    if(b.k==='text'&&b.v.trim())body+=`<p class="tx${n.kind==='prompt'?' mono':''}">${linkHTML(b.v)}</p>`;
+    if(b.k==='text'&&b.v.trim())body+=`<p class="tx${n.kind==='prompt'?' mono':''}">${n.kind==='prompt'?esc(b.v.trim()):linkHTML(b.v)}</p>`;
     else if(b.k==='check'&&b.items.length){const it=b.items,sh=it.slice(0,7);
       body+=`<div class="cli">${sh.map(x=>`<div class="row${x.d?' d':''}" data-b="${b.id}" data-it="${x.id}"><button class="ck" type="button" aria-label="✓">${ic('check')}</button><span>${esc(x.t)||'&nbsp;'}</span></div>`).join('')}${it.length>7?`<div class="more">${t('more',{n:it.length-7})}</div>`:''}</div>`}
     else if(b.k==='quote'&&b.v.trim())body+=`<blockquote class="bq">“${esc(b.v.trim())}”</blockquote>${b.by?`<p class="bqb">— ${esc(b.by)}</p>`:''}`;
@@ -991,7 +993,7 @@ function tileHTML(n){
   const aud0=bl.find(b=>b.k==='audio');
   if(n.type==='note'&&aud0&&!bl.some(b=>b.k==='photo')){const b=aud0,pk=bars(peaksOf(b,sz==='l'?64:sz==='s'||sz==='t'?12:32),8),tx0=bl.filter(x=>x.k==='text').map(x=>x.v.trim()).filter(Boolean)[0];
     return wrap('',`<div class="twv">${pk}<div class="wf">${pk}</div></div>${PB}${lab('voice',(n.title||tx0||t('voice'))+' · '+fmtDur(b.dur))}`)}
-  const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>noUrls(b.v)).filter(Boolean).join(' · '),txtH=bl.filter(b=>b.k==='text'&&b.v.trim()).map(b=>linkHTML(b.v)).join(' · '),NL=noteLinks(n);
+  const items=bl.filter(b=>b.k==='check').flatMap(b=>b.items),txt=bl.filter(b=>b.k==='text').map(b=>n.kind==='prompt'?b.v.trim():noUrls(b.v)).filter(Boolean).join(' · '),txtH=bl.filter(b=>b.k==='text'&&b.v.trim()).map(b=>n.kind==='prompt'?esc(b.v.trim()):linkHTML(b.v)).join(' · '),NL=noteLinks(n);
   const kind=items.length&&!txt?'list':'note',done=items.filter(x=>x.d).length;
   const photo=bl.find(b=>b.k==='photo');
   const aud=bl.find(b=>b.k==='audio');
