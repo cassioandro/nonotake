@@ -354,7 +354,13 @@ body.still .lps.rot .s,body.still .lps.rot.dl .s,body.still .lps.rot.dy .s{trans
 body.still .lps.rot .s.was,body.still .lps.rot.dl .s.was,body.still .lps.rot.dy .s.was{transform:translateX(-100%)}
 body.still .lps.rot.rev .s{transform:translateX(-100%)}body.still .lps.rot.rev .s.was{transform:translateX(100%)}
 body.still .lps.rot .s.on{transform:none}
-body.still .lps.rot,body.still .tl.live{touch-action:pan-y}
+.lps.rot,.tl.live{touch-action:pan-y}
+.lps.rot.man .s,.lps.rot.man.dl .s,.lps.rot.man.dy .s{transform:translateX(100%)}
+.lps.rot.man .s.was,.lps.rot.man.dl .s.was,.lps.rot.man.dy .s.was{transform:translateX(-100%)}
+.lps.rot.man.rev .s,.lps.rot.man.rev.dl .s,.lps.rot.man.rev.dy .s{transform:translateX(-100%)}.lps.rot.man.rev .s.was,.lps.rot.man.rev.dl .s.was,.lps.rot.man.rev.dy .s.was{transform:translateX(100%)}
+.lps.rot.man .s.on{transform:none}
+.tl .lv.man{animation:none;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.tl .lv.man.flip{transform:translateY(-50%)}.tl .lv.xr.man.flip{transform:translateX(-50%)}.tl .lv.xl.man.flip{transform:translateX(50%)}
 body.still .lps .lpd,body.still .tl>.lpd.sd{position:absolute;top:auto;right:auto;bottom:9px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:5px}
 body.still .lpd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}body.still .lpd i.on{background:#fff}
 body.still .card .stop .lpd{display:none}
@@ -616,7 +622,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.20.1';
+const VERSION='1.20.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -902,13 +908,20 @@ function stillDots(root){$$('.lpd.sd',root||document).forEach(x=>x.remove());$$(
   for(const lv of $$('.tl.live .lv',root||document)){const tl=lv.closest('.tl');if(tl.querySelector(':scope>.lpd'))continue;const d=document.createElement('div');d.className='lpd sd';d.innerHTML='<i class="on"></i><i></i>';tl.append(d)}}
 function toggleStill(){STILL=!STILL;try{localStorage.setItem('nn-still',STILL?'1':'0')}catch(e){}paintMot();stillDots();toast(t(STILL?'motOff':'motOn'))}
 function dotsOf(el){return el.classList.contains('lv')?el.closest('.tl').querySelector(':scope>.lpd'):el.querySelector(':scope>.lpd')}
+/* a sideways swipe turns a slider by hand, in both modes; with motion on it then carries on from there */
 function swipeTo(el,dir){
-  if(el.classList.contains('lv')){const on=el.classList.contains('flip');if((dir>0&&on)||(dir<0&&!on))return false;el.classList.toggle('flip',dir>0);const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===(dir>0?1:0)));return true}
-  const sl=[...el.children].filter(c=>c.classList.contains('s'));const cur=Math.max(0,sl.findIndex(c=>c.classList.contains('on'))),ni=cur+dir;if(ni<0||ni>=sl.length)return false;
-  el.classList.toggle('rev',dir<0);void el.offsetWidth;sl.forEach((c,j)=>{c.classList.toggle('on',j===ni);c.classList.toggle('was',j===cur)});
-  const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===ni));const k=el.dataset.k;if(k){const st=ROT.get(k)||{};st.i=ni;ROT.set(k,st)}return true}
+  if(el.classList.contains('lv')){
+    if(!STILL&&!el.classList.contains('man')){const m=new DOMMatrix(getComputedStyle(el).transform),w=el.offsetWidth,h=el.offsetHeight;
+      const second=Math.abs(m.m41)>w*.12||Math.abs(m.m42)>h*.12;el.style.transition='none';el.classList.add('man');el.classList.toggle('flip',second);void el.offsetWidth;el.style.transition=''}
+    const on=el.classList.contains('flip');let to=dir>0;if(to===on){if(STILL)return false;to=!on}
+    el.classList.toggle('flip',to);const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===(to?1:0)));return true}
+  const sl=[...el.children].filter(c=>c.classList.contains('s'));const cur=Math.max(0,sl.findIndex(c=>c.classList.contains('on')));let ni=cur+dir;
+  if(ni<0||ni>=sl.length){if(STILL||el.closest('.card'))return false;ni=(ni+sl.length)%sl.length}
+  if(!STILL)el.classList.add('man');el.classList.toggle('rev',dir<0);void el.offsetWidth;sl.forEach((c,j)=>{c.classList.toggle('on',j===ni);c.classList.toggle('was',j===cur)});
+  const d=dotsOf(el);if(d)[...d.children].forEach((x,k)=>x.classList.toggle('on',k===ni));
+  const k=el.dataset.k;if(k){const st=ROT.get(k)||{};st.i=ni;st.next=Date.now()+(+el.dataset.show||ROT_SHOW)+1500;ROT.set(k,st)}return true}
 let SWP=null,eatUntil=0;
-document.addEventListener('pointerdown',e=>{if(!STILL)return;const el=e.target.closest('.lps.rot,.tl.live .lv')||(e.target.closest('.tl.live')||{querySelector:()=>null}).querySelector('.lv');if(!el)return;SWP={el,x:e.clientX,y:e.clientY,done:false}},{passive:true});
+document.addEventListener('pointerdown',e=>{if(TE.on)return;const el=e.target.closest('.lps.rot,.tl.live .lv')||(e.target.closest('.tl.live')||{querySelector:()=>null}).querySelector('.lv');if(!el)return;SWP={el,x:e.clientX,y:e.clientY,done:false}},{passive:true});
 document.addEventListener('pointermove',e=>{if(!SWP||SWP.done)return;const dx=e.clientX-SWP.x,dy=e.clientY-SWP.y;
   if(Math.abs(dx)>26&&Math.abs(dx)>Math.abs(dy)*1.3){SWP.done=true;const dir=dx<0?1:-1;const moved=swipeTo(SWP.el,dir);
     /* past the last picture of a card, the next card comes */
@@ -922,6 +935,7 @@ setInterval(()=>{if(document.hidden||STILL)return;const now=Date.now();
     let st=ROT.get(k);if(!st){st={i:Math.max(0,sl.findIndex(c=>c.classList.contains('on'))),next:now+(+el.dataset.show||ROT_SHOW)+hashN(k)%900};ROT.set(k,st)}
     if(el.closest('.playing')||el.closest('.edit')){st.next=now+ROT_SHOW;continue}
     if(now<st.next)continue;const cur=st.i%sl.length,i=(cur+1)%sl.length,show=+el.dataset.show||ROT_SHOW,move=el.classList.contains('pg')?800:ROT_MOVE;
+    if(el.classList.contains('man')||el.classList.contains('rev')){el.classList.remove('man','rev');sl.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('was')});void el.offsetWidth}
     sl.forEach((c,j)=>{c.classList.toggle('on',j===i);c.classList.toggle('was',j===cur)});
     el.querySelectorAll('.lpd i').forEach((d,j)=>d.classList.toggle('on',j===i));st.i=i;st.next=now+move+show}},100);
 function cardHTML(n,i){
