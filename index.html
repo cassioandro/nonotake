@@ -540,7 +540,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.15.2';
+const VERSION='1.16.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -583,6 +583,7 @@ const P={
   cam2:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".7"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  music:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   track:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
 };
@@ -592,8 +593,8 @@ const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${
 const TX={
 en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
  newT:'New',capture:'Capture',save2:'Save to remember',note:'Note',list:'Checklist',photo:'Photo',draw:'Drawing',voice:'Voice',
- book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Album',track:'Track',spotify:'Find on Spotify',
- books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Albums',tracks2:'Tracks',
+ book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Music',track:'Music',music:'Music',song:'Song',albumW:'Album',docW:'Documentary',spotify:'Find on Spotify',
+ books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Music',tracks2:'Music',
  title:'Title',write:'Write…',item:'List item',addItem:'Add item',more:'+{n} more',untitled:'Untitled',
  find:'Find a {t}',manual:'Add “{q}” without details',noRes:'No results. You can still add it without details.',offline:'Search needs an internet connection.',typing:'Type a name…',searching:'Searching',
  read:['Want to read','Reading','Read'],watch:['To watch','Watching','Watched'],listen:['To listen','Listening','Listened'],
@@ -605,8 +606,8 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
- book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Albüm',track:'Şarkı',spotify:'Spotify’da bul',
- books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Albümler',tracks2:'Şarkılar',
+ book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
+ books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Müzik',tracks2:'Müzik',
  title:'Başlık',write:'Yaz…',item:'Liste öğesi',addItem:'Öğe ekle',more:'+{n} daha',untitled:'Başlıksız',
  find:'{t} ara',manual:'“{q}” bilgisiz ekle',noRes:'Sonuç yok. Yine de bilgisiz ekleyebilirsin.',offline:'Arama için internet gerekiyor.',typing:'Bir isim yaz…',searching:'Aranıyor',
  read:['Okunacak','Okunuyor','Okundu'],watch:['İzlenecek','İzleniyor','İzlendi'],listen:['Dinlenecek','Dinleniyor','Dinlendi'],
@@ -622,9 +623,12 @@ const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='st
 
 /* ---------- types ---------- */
 const MEDIA=['book','series','movie','doc','podcast','album','track'];
-const PLURAL={link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
-const VERB={book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen',track:'listen'};
-const SQUARE=t=>t==='podcast'||t==='album'||t==='track';
+const ADDM=['book','series','movie','podcast','music'];
+const KIND={movie:['movie','doc'],music:['album','track']};
+const inKind=(k,ty)=>(KIND[k]||[k]).includes(ty);
+const PLURAL={music:'albums',link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
+const VERB={music:'listen',book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen',track:'listen'};
+const SQUARE=t=>t==='podcast'||t==='album'||t==='track'||t==='music';
 const isMedia=n=>MEDIA.includes(n.type);
 const SW=['#1f3fb0','#c8502a','#4f7a4a','#7a3a6e','#d49a2a','#1f7a80','#c4587a','#4a4a56'];
 
@@ -654,7 +658,7 @@ function sortN(){notes.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.cr
 function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
 function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
 function matchF(n){if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
-function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return n.type===k&&(FL.s<0||(n.status|0)===FL.s)}
+function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return inKind(k,n.type)&&(FL.s<0||(n.status|0)===FL.s)}
 function textOf(n){const m=n.meta||{};return[n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='quote'?b.v+' '+(b.by||''):b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
 function visible(){const q=$('#q').value.trim().toLocaleLowerCase(LANG);return notes.filter(n=>matchF(n)&&(!q||textOf(n).includes(q)))}
 
@@ -667,7 +671,7 @@ const fitB=k=>`<div class="fit"><img data-b="${esc(k)}" alt=""></div>`;
 async function coverURL(m){return m.coverB?await blobURL(m.coverB):(m.cover||'')}
 function genHTML(n){const c=n.color||hue(n.title);return`<div class="gen" style="background:${c};color:${isLight(c)?'#1b1b1b':'#fff'}"><b>${esc(n.title)}</b><span>${esc((n.meta||{}).creator||'')}</span></div>`}
 function statusLabel(n){return t(VERB[n.type])[n.status|0]}
-function metaLine(n){const m=n.meta||{};return[m.creator,m.year].filter(Boolean).join(' · ')}
+function metaLine(n){const m=n.meta||{};return[m.creator,m.year,m.doc?t('docW'):''].filter(Boolean).join(' · ')}
 /* ---------- Stash: links from YouTube, Instagram, Pinterest and the rest ---------- */
 const SITES=[
   {k:'ytmusic',re:/^music\.youtube\.com$/,name:'YouTube Music',c:'#e8202b',i:'music'},
@@ -1042,8 +1046,8 @@ function fltName(){const k=FL.k;const base=k==='all'?t('all'):k==='notes'?t('not
   if(k==='all'&&FL.d)return t('when')[FL.d];
   return base+(FL.s>=0&&(k==='media'||VERB[k])?' · '+stNames(k)[FL.s]:'')+(FL.d?' · '+t('when')[FL.d]:'')}
 function openFilter(){
-  const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):n.type===k)).length;
-  const keys=['all','notes','lists','link','media',...MEDIA];
+  const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):inKind(k,n.type))).length;
+  const keys=['all','notes','lists','link','media',...ADDM];
   const name=k=>k==='all'?t('all'):k==='notes'?t('notes'):k==='lists'?t('lists'):k==='quotes'?t('quotes'):k==='media'?t('media'):t(PLURAL[k]);
   const s=sheet(`<div class="shh"><h3>${t('show')}</h3><div class="segs sm">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${FL.d===d}">${t('whenS')[d]}</button>`).join('')}</div></div><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k==='link'?'stash':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
   const sf=()=>{const k=FL.k,on=k==='media'||VERB[k];$('#sf',s).innerHTML=on?`<p class="lab" style="margin-bottom:8px">${t('status')}</p><div class="segs">${[-1,0,1,2].map(x=>`<button data-s="${x}" aria-pressed="${FL.s===x}">${x<0?t('anyS'):stNames(k)[x]}</button>`).join('')}</div>`:''};
@@ -1156,7 +1160,7 @@ const blk=(k,o)=>({id:uid(),k,...o});
 function openAdd(){
   const tile=(k,lab)=>`<button class="tile" data-k="${k}">${ic(k)}${lab}</button>`;
   const s=sheet(`<p class="lab">${t('capture')}</p><div class="tiles">${['note','list','photo','draw','voice','stash'].map(k=>tile(k,t(k==='stash'?'link':k))).join('')}</div>
-    <p class="lab">${t('save2')}</p><div class="tiles">${MEDIA.map(k=>tile(k,t(k))).join('')}</div>`);
+    <p class="lab">${t('save2')}</p><div class="tiles">${ADDM.map(k=>tile(k,t(k))).join('')}</div>`);
   s.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const k=b.dataset.k;
     if(k==='photo'){pickPhotos(null);closeSheet(s);return}
     closeSheet(s);
@@ -1431,7 +1435,15 @@ const SRC={
     const j=await getJSON(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=10&fields=key,title,author_name,first_publish_year,cover_i,subject`,sg);
     return(j.docs||[]).map(d=>({title:d.title,creator:(d.author_name||[])[0]||'',year:d.first_publish_year||null,cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:'',thumb:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg`:'',genre:(d.subject||[])[0]||'',url:'https://openlibrary.org'+d.key}))},
   async series(q,sg){const j=await getJSON(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,sg);return j.map(x=>tvmap(x.show))},
-  async movie(q,sg){const r=await wiki(q+' film',sg);return r.filter(x=>/\b(film|movie)\b/i.test(x.desc)&&!/\b(series|franchise|soundtrack|album|novel|book|actor|actress|director|filmography|awards?|ceremony)\b/i.test(x.desc))},
+  /* films and documentaries in one list; documentary series go to Series */
+  async movie(q,sg){const[a,b]=await Promise.allSettled([SRC.film(q,sg),SRC.doc(q,sg)]);if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
+    const fm=a.status==='fulfilled'?a.value:[],dc=b.status==='fulfilled'?b.value.map(x=>x.tvm?{...x,kind:'series',tag:t('docW')}:{...x,doc:1,tag:t('docW')}):[];
+    const seen=new Set(),out=[];for(let i=0;i<Math.max(fm.length,dc.length);i++)for(const x of[fm[i],dc[i]]){if(!x)continue;const k=norm(x.title)+'|'+(x.year||'');if(seen.has(k))continue;seen.add(k);out.push(x)}return out},
+  /* songs and albums in one list */
+  async music(q,sg){const[a,b]=await Promise.allSettled([SRC.track(q,sg),SRC.album(q,sg)]);if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
+    const so=a.status==='fulfilled'?a.value.map(x=>({...x,kind:'track',tag:t('song')})):[],al=b.status==='fulfilled'?b.value.map(x=>({...x,kind:'album',tag:t('albumW')})):[];
+    const out=[];for(let i=0;i<Math.max(so.length,al.length);i++){if(so[i])out.push(so[i]);if(al[i])out.push(al[i])}return out},
+  async film(q,sg){const r=await wiki(q+' film',sg);return r.filter(x=>/\b(film|movie)\b/i.test(x.desc)&&!/\b(series|franchise|soundtrack|album|novel|book|actor|actress|director|filmography|awards?|ceremony)\b/i.test(x.desc))},
   async doc(q,sg){const[a,b]=await Promise.allSettled([wiki(q+' documentary',sg),getJSON(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,sg)]);
     if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
     const wk=a.status==='fulfilled'?a.value.filter(x=>/documentar/i.test(x.desc)&&!/franchise|book|filmography/i.test(x.desc)):[];
@@ -1465,9 +1477,10 @@ function openSearch(type){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
   out.addEventListener('click',async e=>{const b=e.target.closest('.r');if(!b)return;
     const r=b.dataset.m?{title:inp.value.trim()}:rows[+b.dataset.i];if(!r||!r.title)return;closeSheet(s);
-    const n=newNote(type,{title:r.title,status:0,rating:0,meta:{tvm:r.tvm||null,preview:r.preview||'',creator:r.creator||'',year:r.year||null,cover:r.cover||'',summary:r.summary||'',genre:r.genre||'',extra:r.extra||'',url:r.url||''}});
+    const ty=r.kind||(type==='music'?'track':type);
+    const n=newNote(ty,{title:r.title,status:0,rating:0,meta:{doc:r.doc?1:0,tvm:r.tvm||null,preview:r.preview||'',creator:r.creator||'',year:r.year||null,cover:r.cover||'',summary:r.summary||'',genre:r.genre||'',extra:r.extra||'',url:r.url||''}});
     if(!r.cover)n.color=hue(r.title);
-    addNote(n);toast(`${t(type)} · ${r.title}`)});
+    addNote(n);toast(`${t(ty)} · ${r.title}`)});
   draw();
 }
 
@@ -1478,7 +1491,7 @@ const gbHi=id=>`https://books.google.com/books/publisher/content/images/frontcov
 const WL=['tr','de','fr','es','it','pt','nl','sv','pl','ru','ja','ko','zh','hu','cs','fi','da','no','el','ro','uk','fa','ar','he'];
 const WTAIL={book:' novel',series:' TV series',movie:' film',doc:' documentary',podcast:' podcast',album:' album',track:' song'};
 async function wikiTitle(n){const m=n.meta||{};if(/wikipedia\.org\/wiki\//.test(m.url||''))return decodeURIComponent(m.url.split('/wiki/')[1]).replace(/_/g,' ');
-  const r=await wiki(n.title+(WTAIL[n.type]||''));const hit=r.find(x=>norm(x.title)===norm(n.title))||r[0];return hit?decodeURIComponent(hit.url.split('/wiki/')[1]).replace(/_/g,' '):null}
+  const r=await wiki(n.title+((n.meta||{}).doc&&n.type==='movie'?' documentary':(WTAIL[n.type]||'')));const hit=r.find(x=>norm(x.title)===norm(n.title))||r[0];return hit?decodeURIComponent(hit.url.split('/wiki/')[1]).replace(/_/g,' '):null}
 async function altWiki(n,add){const ti=await wikiTitle(n);if(!ti)return;
   const j=await getJSON(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${enc(ti)}&prop=pageimages|langlinks&piprop=thumbnail&pithumbsize=800&pilicense=any&lllimit=500`);
   const p=Object.values((j.query||{}).pages||{})[0];if(!p)return;if(p.thumbnail)add(p.thumbnail.source);
@@ -1605,6 +1618,7 @@ if(BGS.solid)$('.bg').classList.add('solid');
 splash();
 (async()=>{applyLang();
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
+  notes.filter(n=>n.type==='doc').forEach(n=>{n.meta=n.meta||{};n.meta.doc=1;n.type=n.meta.tvm?'series':'movie';dbPut(n).catch(()=>{})});
   notes.filter(n=>n.type==='quote').forEach(n=>{n.type='note';n.blocks=[blk('quote',{v:n.q||'',by:[n.by,n.src].filter(Boolean).join(', ')}),...n.blocks];delete n.q;delete n.by;delete n.src;dbPut(n).catch(()=>{})});
   const miss=notes.filter(n=>typeof n.tp!=='number').sort((a,b)=>(a.created||0)-(b.created||0));let mt=minTp();miss.forEach(n=>{n.tp=--mt;dbPut(n).catch(()=>{})});
   render();
