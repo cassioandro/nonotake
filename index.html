@@ -540,7 +540,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.16.0';
+const VERSION='1.16.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -871,7 +871,7 @@ track.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;
   if(e.target.closest('.swap')){if(i===active)openCovers(vis[i]);return}
   if(e.target.closest('.lps a')){if(i!==active){e.preventDefault();center(i,true)}return}
-  {const op=e.target.closest('[data-open]');if(op){if(i===active)window.open(op.dataset.open,'_blank','noopener');else center(i,true);return}}
+  {const op=e.target.closest('[data-open]');if(op){if(i===active)openOut(op.dataset.open);else center(i,true);return}}
   if(e.target.closest('[data-play]')&&i===active){playNote(vis[i],c);return}
   if(c.classList.contains('vc')&&e.target.closest('.vwv')&&i===active){const r=e.target.closest('.vwv').getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);
     (PL.key===c.dataset.k?Promise.resolve():togglePlay(c)).then(()=>{const d=PL.a.duration;if(d&&isFinite(d))PL.a.currentTime=f*d;else PL.pend=f*(vis[i].blocks[0].dur||0)});return}
@@ -1028,7 +1028,7 @@ function endLP(){if(!LP)return;clearTimeout(LP.t);const L=LP;LP=null;
   TE.justFired=L.fired;setTimeout(()=>TE.justFired=false,60)}
 addEventListener('pointerup',endLP);addEventListener('pointercancel',endLP);
 tg.addEventListener('click',e=>{const el=e.target.closest('.tl');if(TE.justFired||TE.on){return}if(!el)return;const n=notes.find(x=>x.id===el.dataset.id);
-  const op=e.target.closest('[data-open]');if(n&&op){window.open(op.dataset.open,'_blank','noopener');return}
+  const op=e.target.closest('[data-open]');if(n&&op){openOut(op.dataset.open);return}
   if(n&&e.target.closest('[data-play]')){playNote(n,el);return}if(n){activeId=n.id;openEditor(n)}});
 tv.addEventListener('click',e=>{if(TE.on&&!TE.justFired&&!e.target.closest('.tl'))exitEdit()});
 /* pinch: in on the cards for tiles, out on the tiles for cards (like Bookshelf's shelf) */
@@ -1316,6 +1316,24 @@ async function findPreview(n){const m=n.meta||(n.meta={});m.pvTried=true;try{
   if(n.type==='link'){const u=new URL(n.url),id=u.searchParams.get('i')||(u.pathname.match(/(\d{6,})\/?$/)||[])[1];if(!id)return'';const j=await jsonp('https://itunes.apple.com/lookup?id='+id+'&entity=song');return((j.results||[]).find(r=>r.previewUrl)||{}).previewUrl||''}
   if(n.type==='album'){const r=await itunes(`${n.title} ${m.creator||''}`,'music','album');const a=r.find(x=>norm(x.collectionName).includes(norm(n.title)))||r[0];if(!a)return'';const j=await jsonp('https://itunes.apple.com/lookup?id='+a.collectionId+'&entity=song');return((j.results||[]).find(x=>x.previewUrl)||{}).previewUrl||''}
   const r=await itunes(`${n.title} ${m.creator||''}`,'music','song');const x=r.find(y=>norm(y.trackName)===norm(n.title))||r[0];return x&&x.previewUrl||''}catch(e){return''}}
+/* links to sites that have a phone app open the app itself; from the home-screen app a web link would leave an empty browser sheet behind */
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function appLink(u){const s=siteOf(u).k;try{
+  if(s==='instagram'){const m=u.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/);
+    if(m){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let id=0n;for(const c of m[1].slice(0,11))id=id*64n+BigInt(A.indexOf(c));return'instagram://media?id='+id}
+    const p=u.match(/instagram\.com\/([\w.]+)\/?(?:[?#]|$)/);if(p&&!['p','reel','reels','tv','stories','explore','accounts'].includes(p[1]))return'instagram://user?username='+p[1]}
+  if(s==='pinterest'){const id=(u.match(/\/pin\/(?:[^\/?#]*--)?(\d+)/)||[])[1];if(id)return'pinterest://pin/'+id}
+  if(s==='x'){const id=(u.match(/status\/(\d+)/)||[])[1];if(id)return'twitter://status?id='+id}
+  if(s==='tiktok'){const id=(u.match(/video\/(\d+)/)||[])[1];if(id)return'snssdk1233://aweme/detail/'+id}
+  if(s==='youtube'){const id=ytId(u);if(id)return'youtube://www.youtube.com/watch?v='+id}
+  if(s==='spotify'){const m=u.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(\w+)\/(\w+)/);if(m)return`spotify:${m[1]}:${m[2]}`}}catch(e){}return''}
+function openOut(u){const app=STANDALONE&&appLink(u);if(!app){window.open(u,'_blank','noopener');return}
+  /* try the app; if nothing took over after a moment (app not installed), open the web page instead */
+  let left=false;const off=()=>{left=true};addEventListener('blur',off);addEventListener('pagehide',off);document.addEventListener('visibilitychange',off);
+  location.href=app;setTimeout(()=>{removeEventListener('blur',off);removeEventListener('pagehide',off);document.removeEventListener('visibilitychange',off);if(!left&&!document.hidden)window.open(u,'_blank','noopener')},1500)}
+/* every outside link in the app goes through the same door */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a||e.defaultPrevented)return;if(!STANDALONE||!appLink(a.href))return;
+  if(a.closest('.card')&&a.closest('.lps')){const c=a.closest('.card');if(+c.dataset.i!==active)return}e.preventDefault();openOut(a.href)});
 function embedOf(u){const s=siteOf(u).k,id=ytId(u);
   if((s==='youtube'||s==='ytmusic')&&id)return{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,r:'16/9'};
   if(s==='vimeo'){const m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/);if(m)return{src:`https://player.vimeo.com/video/${m[1]}?autoplay=1`,r:'16/9'}}
@@ -1327,11 +1345,11 @@ function openEmbed(u){const e=embedOf(u);if(!e)return false;stopPlay();const w=d
   w.addEventListener('click',ev=>{if(ev.target===w||ev.target.closest('.rb'))w.remove()});document.body.append(w);return true}
 async function playNote(n,el){if(!n||!el)return;const bl=n.blocks||[],a=bl.find(b=>b.k==='audio'),m=n.meta||{};
   if(n.type==='note'&&a){el.dataset.k=a.b;delete el.dataset.src;return togglePlay(el)}
-  if(n.type==='link'&&!['applemusic','ytmusic'].includes(siteOf(n.url).k)){if(!openEmbed(n.url))window.open(n.url,'_blank');return}
-  if(n.type==='link'&&siteOf(n.url).k==='ytmusic'&&!m.preview){if(!openEmbed(n.url))window.open(n.url,'_blank');return}
+  if(n.type==='link'&&!['applemusic','ytmusic'].includes(siteOf(n.url).k)){if(!openEmbed(n.url))openOut(n.url);return}
+  if(n.type==='link'&&siteOf(n.url).k==='ytmusic'&&!m.preview){if(!openEmbed(n.url))openOut(n.url);return}
   let pv=m.preview;if(!pv){pv=await findPreview(n);if(pv){n.meta.preview=pv;save(n)}}
   if(pv){el.dataset.src=pv;el.dataset.k='pv:'+n.id;return togglePlay(el)}
-  const u=m.url||n.url;if(u)window.open(u,'_blank')}
+  const u=m.url||n.url;if(u)openOut(u)}
 /* fetch missing link details once (e.g. a Pinterest link that only showed its address) */
 async function warmLinks(){for(const n of vis){const m=n.meta||(n.meta={});if(m.summary&&GENERIC.test(m.summary))m.summary='';if(n.type!=='link'||m.lm4||(n.title&&m.cover&&m.summary&&(m.sq||siteOf(n.url).k!=='ytmusic')))continue;m.lm4=true;
   const r=await linkMeta(n.url).catch(()=>({}));if(r.sq){m.sq=1;m.cover=r.cover;m.preview=r.preview||m.preview}if(r.title&&!n.title)n.title=String(r.title).slice(0,200);if(r.creator&&!m.creator)m.creator=String(r.creator).slice(0,120);
