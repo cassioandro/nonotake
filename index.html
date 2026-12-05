@@ -290,8 +290,8 @@ body.editing .app{visibility:hidden}
 .cpy .i{width:17px;height:17px}.cpy.done,.rb.done{background:rgba(255,255,255,.3)}
 .map{position:relative;overflow:hidden;background:#e8e4dc;aspect-ratio:1}
 .map .mg{position:absolute;left:50%;top:50%;transform:scale(var(--ms,1));transform-origin:0 0}
-.map .mt{position:absolute;left:0;top:0;width:768px;height:768px}
-.map .mt img{position:absolute;width:256px;height:256px;max-width:none;display:block}
+.map .mt{position:absolute;left:0;top:0}
+.map .mt img{position:absolute;width:128px;height:128px;max-width:none;display:block}
 .map.none{display:grid;place-items:center;color:rgba(0,0,0,.35);background:linear-gradient(135deg,#dfe6ea,#c9d4d9)}.map.none .i{width:30%;height:30%}
 .map .mg{pointer-events:none}
 .gpin{position:absolute;left:50%;top:50%;width:40px;height:50px;padding:0;border:0;border-radius:0;background:none;transform:translate(-50%,-100%);z-index:3;cursor:pointer}
@@ -300,7 +300,7 @@ body.editing .app{visibility:hidden}
 .mapc{position:absolute;right:6px;bottom:4px;font-size:8px;color:rgba(0,0,0,.55);z-index:2;pointer-events:none}
 .card.pl>.map{position:absolute;inset:0 0 auto;width:100%}
 .tl.plc .map{position:absolute;inset:0;aspect-ratio:auto}.tl.plc .lb{z-index:4;text-shadow:0 1px 6px rgba(0,0,0,.6)}.tl.plc::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none;z-index:2}
-.tl.q1.plc .map,.tl.s.plc .map{--ms:.7}.tl.q1.plc .gpin{transform:translate(-50%,-100%) scale(.75);transform-origin:50% 100%}.tl.plc .mapc{display:none}
+.tl.q1.plc .gpin{transform:translate(-50%,-100%) scale(.75);transform-origin:50% 100%}.tl.plc .mapc{display:none}
 .maph .map{border-radius:16px;margin:4px 0 14px;max-width:340px;margin-left:auto;margin-right:auto;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
 button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
@@ -560,7 +560,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.17.0';
+const VERSION='1.17.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -948,7 +948,7 @@ function tileHTML(n){
     if(!live)return wrap('',fr+pb);
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>${pb}`)}
   if(n.type==='place'){const m=n.meta||{};
-    return wrap(' plc',`${mapHTML(n)}${lab('place',n.title)}`)}
+    return wrap(' plc',`${mapHTML(n,sizeOf(n)==='q4')}${lab('place',n.title)}`)}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:GL(n.url),info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
@@ -1545,11 +1545,12 @@ function openPlace(){
     const n=newNote('place',{title:r.title,meta:{addr:r.addr||'',lat:r.lat??null,lon:r.lon??null,kind:r.kind||''}});addNote(n);toast(`${t('place')} · ${r.title}`)});
   draw()}
 /* a square of map tiles centred on the place (OpenStreetMap data, CARTO tiles); the glass pin sits on the spot */
-function mapHTML(n,pin=true){const m=n.meta||{};
+function mapHTML(n,big=true){const m=n.meta||{};
   if(m.lat==null||m.lon==null)return`<div class="map none">${ic('place')}</div>`;
-  const z=16,N=2**z,x=(m.lon+180)/360*N,lr=m.lat*Math.PI/180,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*N,tx=Math.floor(x),ty=Math.floor(y);
-  let im='';for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)im+=`<img src="https://${'abcd'[(dx+dy+4)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${tx+dx}/${ty+dy}@2x.png" alt="" style="left:${(dx+1)*256}px;top:${(dy+1)*256}px" onerror="this.style.visibility='hidden'">`;
-  return`<div class="map"><div class="mg"><div class="mt" style="transform:translate(${-Math.round(256+(x-tx)*256)}px,${-Math.round(256+(y-ty)*256)}px)">${im}</div></div>${pin?`<button class="gpin" data-map="1" type="button" aria-label="${t('openMaps')}"><span></span></button>`:''}<span class="mapc">© OpenStreetMap · CARTO</span></div>`}
+  /* OpenStreetMap tiles one zoom step deeper, drawn at half size: sharp on the phone's screen */
+  const z=17,TS=128,R=big?2:1,N=2**z,x=(m.lon+180)/360*N,lr=m.lat*Math.PI/180,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*N,tx=Math.floor(x),ty=Math.floor(y);
+  let im='';for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++)im+=`<img src="https://tile.openstreetmap.org/${z}/${tx+dx}/${ty+dy}.png" alt="" style="left:${(dx+R)*TS}px;top:${(dy+R)*TS}px" onerror="this.style.visibility='hidden'">`;
+  return`<div class="map"><div class="mg"><div class="mt" style="width:${(2*R+1)*TS}px;height:${(2*R+1)*TS}px;transform:translate(${-Math.round((R+x-tx)*TS)}px,${-Math.round((R+y-ty)*TS)}px)">${im}</div></div><button class="gpin" data-map="1" type="button" aria-label="${t('openMaps')}"><span></span></button><span class="mapc">© OpenStreetMap</span></div>`}
 function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join(', '),ll=m.lat!=null?`${m.lat},${m.lon}`:'';
   const web=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q||ll)}`;
   if(!STANDALONE){window.open(web,'_blank','noopener');return}
