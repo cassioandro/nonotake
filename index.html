@@ -288,15 +288,12 @@ body.editing .app{visibility:hidden}
 .hr{height:1px;background:var(--hair);margin:16px 0 18px}
 .ctop{position:absolute;top:14px;right:14px;z-index:5;display:flex;gap:8px;align-items:center}
 .ctop .cpy{position:static}
-.kbad,.tkb{display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.kbad{width:38px;height:38px;border-radius:12px}.kbad .i{width:20px;height:20px}
-.tkb{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:9px;z-index:4}.tkb .i{width:16px;height:16px}.tl.s .tkb,.tl.q1 .tkb{width:22px;height:22px;top:6px;right:6px}.tl.s .tkb .i,.tl.q1 .tkb .i{width:13px;height:13px}
+.kbad{position:absolute;right:16px;bottom:16px;z-index:5;display:grid;place-items:center;pointer-events:none}.kbad .i{width:46px;height:46px;stroke-width:1.6}
+.tkb{position:absolute;bottom:7px;right:7px;z-index:4;display:grid;place-items:center;pointer-events:none}.tkb .i{width:30px;height:30px}
+.tl.s .tkb,.tl.q1 .tkb{top:8px;bottom:auto;right:7px}.tl.s .tkb .i,.tl.q1 .tkb .i{width:24px;height:24px}
 .kbad.idea .i,.tkb.idea .i{color:#ffd76a;filter:drop-shadow(0 0 8px rgba(255,215,106,.6))}
-.kbad.idea{position:absolute;right:16px;bottom:16px;z-index:5;width:auto;height:auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;pointer-events:none}.kbad.idea .i{width:46px;height:46px;stroke-width:1.6}
-.tkb.idea{top:auto;bottom:7px;right:7px;width:auto;height:auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.tkb.idea .i{width:30px;height:30px}
-.tl.s .tkb.idea,.tl.q1 .tkb.idea{top:8px;bottom:auto;right:7px;width:auto;height:auto}.tl.s .tkb.idea .i,.tl.q1 .tkb.idea .i{width:24px;height:24px}
-.kbad.prompt .i,.tkb.prompt .i{color:#9be7ff}
-.tl:has(.tkb.prompt) .tc h4{padding-right:30px}
+.kbad.prompt .i,.tkb.prompt .i{color:#9be7ff;filter:drop-shadow(0 0 8px rgba(155,231,255,.55))}
+.kbad.secret .i,.tkb.secret .i{color:#ffb4a2;filter:drop-shadow(0 0 8px rgba(255,180,162,.55))}
 .cpy{position:absolute;top:14px;right:14px;z-index:5;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .cpy .i{width:17px;height:17px}.cpy.done,.rb.done{background:rgba(255,255,255,.3)}
 .map{position:relative;overflow:hidden;background:#e8e4dc;aspect-ratio:1}
@@ -319,7 +316,7 @@ button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer
 .kinds button .i{width:15px;height:15px}.kinds button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#111}
 .ed.k-secret .tbar [data-add=photo],.ed.k-secret .tbar [data-add=draw],.ed.k-secret .tbar [data-add=audio]{display:none}
 .ed.k-prompt .tb,.card .tx.mono,.tl .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;letter-spacing:-.01em}
-.card.scr .in{display:flex;flex-direction:column}.card.scr .chip{align-self:flex-start}.secm{margin:auto;display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:14px;padding-bottom:30px}
+.card.scr .chip{align-self:flex-start}.secm{color:var(--mute);font-size:14px;margin:8px 0 0}
 .secm .gl{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}.secm .gl .i{width:30px;height:30px}
 .tl .big2{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.tl .big2 .i{width:34%;height:34%;opacity:.9}
 .cpy.wide{width:auto;padding:0 14px 0 12px;gap:6px;display:flex;align-items:center;font:600 13px/1 inherit;border-radius:999px;font-family:inherit}
@@ -586,7 +583,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.18.2';
+const VERSION='1.18.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -859,7 +856,7 @@ setInterval(()=>{if(document.hidden)return;const now=Date.now();
     el.querySelectorAll('.lpd i').forEach((d,j)=>d.classList.toggle('on',j===i));st.i=i;st.next=now+ROT_MOVE+ROT_SHOW}},100);
 function cardHTML(n,i){
   if(n.kind==='secret'){const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
-    return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<div class="secm"><span class="gl">${ic('secret')}</span>${t('locked')}</div></div></div>`}
+    return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<p class="secm">${t('locked')}</p></div><span class="kbad secret">${ic('secret')}</span></div>`}
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
   if(n.type==='place'){const m=n.meta||{};
@@ -897,7 +894,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'?`<span class="kbad idea" title="${t('idea')}">${ic('idea')}</span>`:''}<div class="ctop">${n.kind==='prompt'?`<span class="kbad prompt" title="${t('prompt')}">${ic('prompt')}</span>`:''}${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'||n.kind==='prompt'?`<span class="kbad ${n.kind}" title="${t(n.kind)}">${ic(n.kind)}</span>`:''}<div class="ctop">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -961,7 +958,7 @@ const sizeOf=n=>sizesFor(n).includes(n.ts)?n.ts:defSize(n);
 function tileList(){return[...vis].sort((a,b)=>(a.tp||0)-(b.tp||0))}
 function sizeTiles(){const tv=$('#tv'),W=Math.min(tv.clientWidth||innerWidth,620)-28,gap=8,c=Math.floor((W-gap*3)/4);const R=document.documentElement.style;R.setProperty('--cell',c+'px');R.setProperty('--gap',gap+'px');R.setProperty('--row',((c*1.5-gap*2)/3)+'px')}
 function tileHTML(n){
-  if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="big2">${ic('secret')}</div><div class="lb">${ic('secret')}<span>${esc(n.title||t('secret'))}</span></div></div>`}
+  if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="tc">${n.title&&sz!=='s'&&sz!=='q1'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="lb">${ic('secret')}<span>${esc(sz==='s'||sz==='q1'?(n.title||t('secret')):t('secret'))}</span></div><span class="tkb secret">${ic('secret')}</span></div>`}
   const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id),bl=n.blocks||[],sel=TE.on&&TE.sel===n.id?' sel':'';
   const KB=n.kind==='idea'||n.kind==='prompt'?`<span class="tkb ${n.kind}">${ic(n.kind)}</span>`:'';
   const wrap=(cls,inner)=>`<div class="tl ${sz}${cls}${sel}" data-id="${n.id}" style="--tc:${col}">${inner}${KB}</div>`;
