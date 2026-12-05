@@ -419,6 +419,11 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 .gtri{width:44px;height:50px;padding:0;border-radius:0;background:rgba(255,255,255,.46);-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);box-shadow:none;
   -webkit-clip-path:path('M7 4.2C7 1.6 9.8.1 12 1.5L41.6 21.5c2 1.3 2 4.2 0 5.5L12 48.5C9.8 49.9 7 48.4 7 45.8Z');clip-path:path('M7 4.2C7 1.6 9.8.1 12 1.5L41.6 21.5c2 1.3 2 4.2 0 5.5L12 48.5C9.8 49.9 7 48.4 7 45.8Z')}
 .gtri svg{display:none}
+.glk{width:50px;height:50px;padding:0;border:0;border-radius:0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center/contain no-repeat;cursor:pointer}
+span.glk{display:block;pointer-events:none}
+.lpt .glk{transform:translate(-50%,-50%) scale(.8)}.tl.s .lpt .glk{transform:translate(-50%,-50%) scale(.6)}
 .playing .gtri,.gtri.on{-webkit-clip-path:path('M8 5a3 3 0 0 1 6 0v40a3 3 0 0 1-6 0zM26 5a3 3 0 0 1 6 0v40a3 3 0 0 1-6 0z');clip-path:path('M8 5a3 3 0 0 1 6 0v40a3 3 0 0 1-6 0zM26 5a3 3 0 0 1 6 0v40a3 3 0 0 1-6 0z')}
 .tpp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4}
 .tl.s .tpp,.tl.q1 .tpp,.tl .pst .tpp{transform:translate(-50%,-50%) scale(.72)}
@@ -427,7 +432,7 @@ body.tiles .tv{padding:calc(var(--st) + 76px) 0 calc(max(24px,var(--sb)) + 96px)
 .tl .twv>i{background:rgba(255,255,255,.42)}
 .tl .twv .wf{gap:2px}.tl .twv .wf>i{background:#fff}
 .card .tpp.mid{top:calc(var(--cw)/2)}
-.lkw{position:relative}
+.lkw{position:relative}.lkw.lkn{height:96px;margin:14px 0 2px;border-radius:14px;background:rgba(255,255,255,.06)}
 .vpl{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:grid;place-items:center;padding:calc(var(--st) + 60px) 12px calc(var(--sb) + 30px);animation:fd .2s}
 .vpl iframe{display:block;width:min(100%,960px);border:0;border-radius:14px;background:#000}
 .vpl .rb{position:absolute;top:calc(var(--st) + 12px);right:12px}
@@ -534,7 +539,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.15.0';
+const VERSION='1.15.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -765,7 +770,7 @@ const ROT=new Map(),ROT_SHOW=1500,ROT_MOVE=600;
 const rotAt=(k,len)=>{const st=ROT.get(k);return st?st.i%len:0};
 function rotSty(n,k){return`data-k="${n.id+k}"`}
 function lpSlides(n,L,anchors,cap=true,i0=0){return L.map((u,k)=>{const p=(n.lp||{})[u]||{},tag=anchors?'a':'div';
-  return`<${tag} class="s${k===i0?' on':''}"${anchors?` href="${esc(u)}" target="_blank" rel="noopener"`:''}>${p.img?`<img src="${esc(p.img)}" alt="" decoding="async" onerror="this.remove()">`:`<div class="lpx">${esc(hostOf(u))}</div>`}${cap?`<div class="lpm"><b>${esc(p.t||hostOf(u))}</b><span>${ic('link')}${esc(hostOf(u))}</span></div>`:''}</${tag}>`}).join('')}
+  return`<${tag} class="s${k===i0?' on':''}"${anchors?` href="${esc(u)}" target="_blank" rel="noopener"`:''}>${p.img?`<img src="${esc(p.img)}" alt="" decoding="async" onerror="this.remove()">`:`<div class="lpx">${esc(hostOf(u))}</div>`}${anchors?'<span class="tpp glk"></span>':GL(u)}${cap?`<div class="lpm"><b>${esc(p.t||hostOf(u))}</b><span>${ic('link')}${esc(hostOf(u))}</span></div>`:''}</${tag}>`}).join('')}
 function lpHTML(n){const L=noteLinks(n);if(!L.length)return'';
   const i0=rotAt(n.id+'c',L.length);
   return`<div class="lps${L.length>1?' rot':''}" ${rotSty(n,'c')}>${lpSlides(n,L,true,true,i0)}${L.length>1?`<div class="lpd">${L.map((_,k)=>`<i class="${k===i0?'on':''}"></i>`).join('')}</div>`:''}</div>`}
@@ -797,7 +802,7 @@ function cardHTML(n,i){
     return`<div class="card md sq" data-i="${i}" style="--tc:${st.c}"><img class="cv${ytBand(n)?' ytsq':''}" src="${esc(linkCover(n))}" alt="" onerror="this.remove()">${PLAYABLE.includes(st.k)?PB.replace('pp tpp','pp tpp mid'):''}
       <div class="ov"><div><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span></div><h2>${esc(linkTitle(n))}</h2>${m.creator||m.summary?`<p class="mt">${esc([m.creator,m.summary].filter(Boolean).join(' · '))}</p>`:''}</div></div>`}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url);
-    return`<div class="card nt lk" data-i="${i}" style="--tc:${st.c}"><div class="in"><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span>${linkCover(n)?`<div class="lkw"><img class="lki${isVideo(n)?' vid':''}${isSquare(n)?' sqi':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}>${PLAYABLE.includes(st.k)?PB:''}</div>`:''}<h2>${esc(linkTitle(n))}</h2>${m.creator?`<p class="lkc">${esc(m.creator)}</p>`:''}${m.summary?`<p class="tx">${esc(m.summary)}</p>`:''}</div></div>`}
+    return`<div class="card nt lk" data-i="${i}" style="--tc:${st.c}"><div class="in"><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span>${linkCover(n)?`<div class="lkw"><img class="lki${isVideo(n)?' vid':''}${isSquare(n)?' sqi':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}>${PLAYABLE.includes(st.k)?PB:GL(n.url)}</div>`:`<div class="lkw lkn">${GL(n.url)}</div>`}<h2>${esc(linkTitle(n))}</h2>${m.creator?`<p class="lkc">${esc(m.creator)}</p>`:''}${m.summary?`<p class="tx">${esc(m.summary)}</p>`:''}</div></div>`}
   if(n.type==='quote'){const L=(n.q||'').length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(n.q||'')}</blockquote>${n.by||n.src?`<p class="qby">${n.by?`<b>— ${esc(n.by)}</b>`:''}${esc(n.src||'')}</p>`:''}</div></div>`}
   const bl=n.blocks||[];
@@ -856,6 +861,7 @@ track.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;
   if(e.target.closest('.swap')){if(i===active)openCovers(vis[i]);return}
   if(e.target.closest('.lps a')){if(i!==active){e.preventDefault();center(i,true)}return}
+  {const op=e.target.closest('[data-open]');if(op){if(i===active)window.open(op.dataset.open,'_blank','noopener');else center(i,true);return}}
   if(e.target.closest('[data-play]')&&i===active){playNote(vis[i],c);return}
   if(c.classList.contains('vc')&&e.target.closest('.vwv')&&i===active){const r=e.target.closest('.vwv').getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);
     (PL.key===c.dataset.k?Promise.resolve():togglePlay(c)).then(()=>{const d=PL.a.duration;if(d&&isFinite(d))PL.a.currentTime=f*d;else PL.pend=f*(vis[i].blocks[0].dur||0)});return}
@@ -872,6 +878,8 @@ $('#viewBtn').onclick=()=>setView(VIEW==='tiles'?'cards':'tiles');
 function minTp(){let m=0;for(const n of notes)if(typeof n.tp==='number'&&n.tp<m)m=n.tp;return m}
 const SIZES=['s','w','t','m','l'];
 const PB=`<button class="pp tpp gtri" data-play="1" type="button" aria-label="Play">${ic('play','i')}</button>`;
+/* glass link mark: tap it to go straight to the page */
+const GL=u=>`<button class="tpp glk" data-open="${esc(u)}" type="button" aria-label="Open link"></button>`;
 const PLAYABLE=['youtube','vimeo','spotify','applemusic','ytmusic','soundcloud'];
 function defSize(n){const bl=n.blocks||[];if(isSquare(n))return'q2';if(isMedia(n))return't';if(n.type==='link')return isVideo(n)?'w':(n.meta||{}).cover?'m':'w';if(n.type==='quote')return'w';
   if(bl.length&&bl.every(b=>b.k==='photo'||b.k==='draw'))return'm';if(bl.length&&bl.every(b=>b.k==='audio'))return'w';if(hasList(n))return'm';return'w'}
@@ -901,7 +909,7 @@ function tileHTML(n){
     const fr=front;
     if(!live)return wrap('',fr+pb);
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>${pb}`)}
-  if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:'',info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
+  if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:GL(n.url),info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
     const vf=isVideo(n);
@@ -1010,6 +1018,7 @@ function endLP(){if(!LP)return;clearTimeout(LP.t);const L=LP;LP=null;
   TE.justFired=L.fired;setTimeout(()=>TE.justFired=false,60)}
 addEventListener('pointerup',endLP);addEventListener('pointercancel',endLP);
 tg.addEventListener('click',e=>{const el=e.target.closest('.tl');if(TE.justFired||TE.on){return}if(!el)return;const n=notes.find(x=>x.id===el.dataset.id);
+  const op=e.target.closest('[data-open]');if(n&&op){window.open(op.dataset.open,'_blank','noopener');return}
   if(n&&e.target.closest('[data-play]')){playNote(n,el);return}if(n){activeId=n.id;openEditor(n)}});
 tv.addEventListener('click',e=>{if(TE.on&&!TE.justFired&&!e.target.closest('.tl'))exitEdit()});
 /* pinch: in on the cards for tiles, out on the tiles for cards (like Bookshelf's shelf) */
