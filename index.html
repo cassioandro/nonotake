@@ -119,6 +119,7 @@ body.editing .app{visibility:hidden}
 .card.fb{background:color-mix(in srgb,var(--tc,#222) 45%,#0c0c0c)}
 .fit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
 .fit img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;flex:none}
+.fit img.cov{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .card.fb.dr{background:var(--paper)}
 .card.fb .top2{position:absolute;left:14px;top:14px;display:flex;gap:6px}
 .card.fb .chip{background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
@@ -528,7 +529,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.14.5';
+const VERSION='1.14.6';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -784,6 +785,10 @@ setInterval(()=>{if(document.hidden)return;const now=Date.now();
 function cardHTML(n,i){
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
+  if(n.type==='link'&&isSquare(n)&&linkCover(n)){const m=n.meta||{},st=siteOf(n.url);
+    /* songs and pins: the square picture runs edge to edge, like an album card */
+    return`<div class="card md sq" data-i="${i}" style="--tc:${st.c}"><img class="cv" src="${esc(linkCover(n))}" alt="" onerror="this.remove()">${PLAYABLE.includes(st.k)?PB.replace('pp tpp','pp tpp mid'):''}
+      <div class="ov"><div><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span></div><h2>${esc(linkTitle(n))}</h2>${m.creator||m.summary?`<p class="mt">${esc([m.creator,m.summary].filter(Boolean).join(' · '))}</p>`:''}</div></div>`}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url);
     return`<div class="card nt lk" data-i="${i}" style="--tc:${st.c}"><div class="in"><span class="chip">${ic(st.i)}${esc(st.name)}${n.pin?ic('focus','i pinm'):''}</span>${linkCover(n)?`<div class="lkw"><img class="lki${isVideo(n)?' vid':''}${isSquare(n)?' sqi':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}>${PLAYABLE.includes(st.k)?PB:''}</div>`:''}<h2>${esc(linkTitle(n))}</h2>${m.creator?`<p class="lkc">${esc(m.creator)}</p>`:''}${m.summary?`<p class="tx">${esc(m.summary)}</p>`:''}</div></div>`}
   if(n.type==='quote'){const L=(n.q||'').length,qs=L<70?32:L<140?27:L<240?23:20;
@@ -924,7 +929,9 @@ function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let g
       if(ln>1){x.style.webkitLineClamp=String(ln-1);x.style.lineClamp=String(ln-1);done=true;break}
       if(x.tagName!=='H4'&&!x.classList.contains('tq')){x.style.display='none';done=true;break}}
     if(!done){if(rows.length===1){rows[0].style.display='none';continue}break}}}}
-function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);slideDirs()})}
+function fitCov(im){const b=im.parentNode&&im.parentNode.getBoundingClientRect();if(!b||!b.width||!b.height||!im.naturalWidth)return;const r=(im.naturalWidth/im.naturalHeight)/(b.width/b.height);im.classList.toggle('cov',r>0.86&&r<1.16)}
+document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest('.tl .fit'))fitCov(im)},true);
+function fitTiles(root){requestAnimationFrame(()=>{$$('.tl',root).forEach(fitTile);$$('.tl .fit img',root).forEach(im=>{if(im.complete)fitCov(im)});slideDirs()})}
 /* wide tiles slide vertically; the rest slide sideways, from the side of the screen they sit on */
 function slideDirs(){const g=$('#tg');if(!g)return;const gr=g.getBoundingClientRect(),mid=gr.left+gr.width/2;
   $$('.tl.live',g).forEach(el=>{const lv=$('.lv',el);if(!lv)return;const r=el.getBoundingClientRect(),wide=r.width>r.height*1.15;
