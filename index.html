@@ -291,9 +291,12 @@ body.editing .app{visibility:hidden}
 .kbad,.tkb{display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .kbad{width:38px;height:38px;border-radius:12px}.kbad .i{width:20px;height:20px}
 .tkb{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:9px;z-index:4}.tkb .i{width:16px;height:16px}.tl.s .tkb,.tl.q1 .tkb{width:22px;height:22px;top:6px;right:6px}.tl.s .tkb .i,.tl.q1 .tkb .i{width:13px;height:13px}
-.kbad.idea .i,.tkb.idea .i{color:#ffd76a;filter:drop-shadow(0 0 6px rgba(255,215,106,.55))}
+.kbad.idea .i,.tkb.idea .i{color:#ffd76a;filter:drop-shadow(0 0 8px rgba(255,215,106,.6))}
+.kbad.idea{position:absolute;right:16px;bottom:16px;z-index:5;width:auto;height:auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;pointer-events:none}.kbad.idea .i{width:46px;height:46px;stroke-width:1.6}
+.tkb.idea{top:auto;bottom:7px;right:7px;width:auto;height:auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.tkb.idea .i{width:30px;height:30px}
+.tl.s .tkb.idea,.tl.q1 .tkb.idea{top:8px;bottom:auto;right:7px;width:auto;height:auto}.tl.s .tkb.idea .i,.tl.q1 .tkb.idea .i{width:24px;height:24px}
 .kbad.prompt .i,.tkb.prompt .i{color:#9be7ff}
-.tl:has(.tkb) .tc h4{padding-right:30px}
+.tl:has(.tkb.prompt) .tc h4{padding-right:30px}
 .cpy{position:absolute;top:14px;right:14px;z-index:5;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .cpy .i{width:17px;height:17px}.cpy.done,.rb.done{background:rgba(255,255,255,.3)}
 .map{position:relative;overflow:hidden;background:#e8e4dc;aspect-ratio:1}
@@ -583,7 +586,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.18.1';
+const VERSION='1.18.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -894,7 +897,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="ctop">${n.kind==='idea'||n.kind==='prompt'?`<span class="kbad ${n.kind}" title="${t(n.kind)}">${ic(n.kind)}</span>`:''}${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'?`<span class="kbad idea" title="${t('idea')}">${ic('idea')}</span>`:''}<div class="ctop">${n.kind==='prompt'?`<span class="kbad prompt" title="${t('prompt')}">${ic('prompt')}</span>`:''}${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
