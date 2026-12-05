@@ -525,7 +525,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.14.0';
+const VERSION='1.14.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -744,9 +744,12 @@ function peaksOf(b,nb){let p=Array.isArray(b.pk)&&b.pk.length?b.pk:null;
 const bars=(p,min=6)=>p.map(v=>`<i style="height:${Math.max(min,v)}%"></i>`).join('');
 const quoteOnly=n=>{const bl=(n.blocks||[]).filter(b=>!(b.k==='text'&&!b.v.trim()));return n.type==='note'&&bl.length===1&&bl[0].k==='quote'?bl[0]:null};
 /* links typed into a note: a preview strip that slides through them one by one */
-const URLG=/https?:\/\/[^\s<>"']+/gi;
+const TLDS='com|net|org|edu|gov|info|biz|app|dev|io|ai|co|me|design|studio|art|xyz|site|online|store|shop|blog|page|tech|cloud|agency|architecture|archi|house|space|world|live|news|tv|fm|gg|ly|so|to|is|tr|uk|de|fr|it|es|nl|ch|at|be|dk|se|no|fi|pl|pt|gr|ru|jp|cn|kr|in|au|ca|us|eu|ae|sa|qa|ge|az|cy|ie|nz|br|mx|ar';
+/* full links, and bare ones typed as www.site.com or site.com (not e-mail addresses) */
+const URLG=new RegExp(`https?:\\/\\/[^\\s<>"']+|(?<![@\\w.\\/-])(?:www\\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${TLDS})(?![\\w-])(?:\\/[^\\s<>"']*)?`,'gi');
+const fullUrl=m=>{const u=m.replace(/[).,;:!?'"]+$/,'');return/^https?:\/\//i.test(u)?u:'https://'+u};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-function noteLinks(n){if(n.type!=='note')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=m.replace(/[).,;:!?]+$/,'');if(!out.includes(u))out.push(u)}return out.slice(0,8)}
+function noteLinks(n){if(n.type!=='note')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
 const noUrls=t=>String(t||'').replace(URLG,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 function rotSty(n){const p=3200+hashN(n.id+'r')%1600;return`data-p="${p}" data-o="${hashN(n.id+'o')%p}"`}
 function lpSlides(n,L,anchors,cap=true){return L.map((u,k)=>{const p=(n.lp||{})[u]||{},tag=anchors?'a':'div';
