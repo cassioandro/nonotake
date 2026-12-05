@@ -288,6 +288,21 @@ body.editing .app{visibility:hidden}
 .hr{height:1px;background:var(--hair);margin:16px 0 18px}
 .cpy{position:absolute;top:14px;right:14px;z-index:5;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .cpy .i{width:17px;height:17px}.cpy.done,.rb.done{background:rgba(255,255,255,.3)}
+.map{position:relative;overflow:hidden;background:#e8e4dc;aspect-ratio:1}
+.map .mg{position:absolute;left:50%;top:50%;transform:scale(var(--ms,1));transform-origin:0 0}
+.map .mt{position:absolute;left:0;top:0;width:768px;height:768px}
+.map .mt img{position:absolute;width:256px;height:256px;max-width:none;display:block}
+.map.none{display:grid;place-items:center;color:rgba(0,0,0,.35);background:linear-gradient(135deg,#dfe6ea,#c9d4d9)}.map.none .i{width:30%;height:30%}
+.map .mg{pointer-events:none}
+.gpin{position:absolute;left:50%;top:50%;width:40px;height:50px;padding:0;border:0;border-radius:0;background:none;transform:translate(-50%,-100%);z-index:3;cursor:pointer}
+.gpin span{position:absolute;inset:0;background:rgba(18,22,30,.62);-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  -webkit-clip-path:path(evenodd,'M20 1C9.5 1 1 9.5 1 20c0 13.5 19 29 19 29s19-15.5 19-29C39 9.5 30.5 1 20 1zM20 13a7 7 0 1 1 0 14a7 7 0 1 1 0-14z');clip-path:path(evenodd,'M20 1C9.5 1 1 9.5 1 20c0 13.5 19 29 19 29s19-15.5 19-29C39 9.5 30.5 1 20 1zM20 13a7 7 0 1 1 0 14a7 7 0 1 1 0-14z')}
+.mapc{position:absolute;right:6px;bottom:4px;font-size:8px;color:rgba(0,0,0,.55);z-index:2;pointer-events:none}
+.card.pl>.map{position:absolute;inset:0 0 auto;width:100%}
+.tl.plc .map{position:absolute;inset:0;aspect-ratio:auto}.tl.plc .lb{z-index:4;text-shadow:0 1px 6px rgba(0,0,0,.6)}.tl.plc::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none;z-index:2}
+.tl.q1.plc .map,.tl.s.plc .map{--ms:.7}.tl.q1.plc .gpin{transform:translate(-50%,-100%) scale(.75);transform-origin:50% 100%}.tl.plc .mapc{display:none}
+.maph .map{border-radius:16px;margin:4px 0 14px;max-width:340px;margin-left:auto;margin-right:auto;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
+button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
 .edd{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;margin-left:-12px;border-radius:999px;color:var(--mute);cursor:pointer}
 .edd:active{background:rgba(255,255,255,.08)}.edd .i{width:15px;height:15px}.edd i .i{width:12px;height:12px;opacity:.6}
@@ -545,7 +560,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.16.3';
+const VERSION='1.17.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -582,6 +597,7 @@ const P={
   grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   cards:'<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 7v10M20 7v10"/>',
   focus:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.6"/>',
+  place:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
   stash:'<path d="M4 13l2.5-7h11l2.5 7v6H4z"/><path d="M4 13h5l1 2h4l1-2h5M12 3v7M9.5 7.5L12 10l2.5-2.5"/>',
   play2:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
   pinS:'<path d="M12 21v-6M8 4h8l-1 5 3 3H6l3-3z"/>',
@@ -611,7 +627,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ place:'Place',places:'Places',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
@@ -624,17 +640,17 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Odak',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ place:'Yer',places:'Yerler',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Odak',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 /* ---------- types ---------- */
 const MEDIA=['book','series','movie','doc','podcast','album','track'];
-const ADDM=['book','series','movie','podcast','music'];
+const ADDM=['book','series','movie','podcast','music','place'];
 const KIND={movie:['movie','doc'],music:['album','track']};
 const inKind=(k,ty)=>(KIND[k]||[k]).includes(ty);
-const PLURAL={music:'albums',link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
+const PLURAL={place:'places',music:'albums',link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
 const VERB={music:'listen',book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen',track:'listen'};
 const SQUARE=t=>t==='podcast'||t==='album'||t==='track'||t==='music';
 const isMedia=n=>MEDIA.includes(n.type);
@@ -667,7 +683,7 @@ function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
 function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
 function matchF(n){if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
 function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return inKind(k,n.type)&&(FL.s<0||(n.status|0)===FL.s)}
-function textOf(n){const m=n.meta||{};return[n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='quote'?b.v+' '+(b.by||''):b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
+function textOf(n){const m=n.meta||{};return[m.addr,n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='quote'?b.v+' '+(b.by||''):b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
 function visible(){const q=$('#q').value.trim().toLocaleLowerCase(LANG);return notes.filter(n=>matchF(n)&&(!q||textOf(n).includes(q)))}
 
 /* ---------- cards ---------- */
@@ -815,6 +831,8 @@ setInterval(()=>{if(document.hidden)return;const now=Date.now();
 function cardHTML(n,i){
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
+  if(n.type==='place'){const m=n.meta||{};
+    return`<div class="card md sq pl" data-i="${i}" style="--tc:#3b4a5a">${mapHTML(n)}<div class="ov"><div><span class="chip">${ic('place')}${t('place')}${n.pin?ic('focus','i pinm'):''}</span></div><h2>${esc(n.title)}</h2>${m.addr?`<p class="mt">${esc(m.addr)}</p>`:''}</div></div>`}
   if(n.type==='link'&&isSquare(n)&&linkCover(n)){const m=n.meta||{},st=siteOf(n.url);
     /* songs and pins: the square picture runs edge to edge, like an album card */
     return`<div class="card md sq" data-i="${i}" style="--tc:${st.c}"><img class="cv${ytBand(n)?' ytsq':''}" src="${esc(linkCover(n))}" alt="" onerror="this.remove()">${PLAYABLE.includes(st.k)?PB.replace('pp tpp','pp tpp mid'):''}
@@ -878,6 +896,7 @@ track.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onScroll)
 track.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;
   if(e.target.closest('.swap')){if(i===active)openCovers(vis[i]);return}
+  {const mp=e.target.closest('[data-map]');if(mp){if(i===active)openMap(vis[i]);else center(i,true);return}}
   {const cb=e.target.closest('[data-copy]');if(cb){if(i===active)copyNote(vis[i],cb);else center(i,true);return}}
   if(e.target.closest('.lps a')){if(i!==active){e.preventDefault();center(i,true)}return}
   {const op=e.target.closest('[data-open]');if(op){if(i===active)openOut(op.dataset.open);else center(i,true);return}}
@@ -905,7 +924,7 @@ function defSize(n){const bl=n.blocks||[];if(isSquare(n))return'q2';if(isMedia(n
 const isMusic=n=>n.type==='track'||n.type==='album'||(n.type==='link'&&['spotify','applemusic','soundcloud','ytmusic'].includes(siteOf(n.url||'').k));
 /* a YouTube Music song we couldn't match: its YouTube thumbnail has the square art between dark side bands */
 const ytBand=n=>n.type==='link'&&siteOf(n.url||'').k==='ytmusic'&&/i\.ytimg\.com/.test(linkCover(n)||'');
-const isSquare=n=>isMusic(n)||(n.type==='link'&&siteOf(n.url||'').k==='pinterest');
+const isSquare=n=>isMusic(n)||n.type==='place'||(n.type==='link'&&siteOf(n.url||'').k==='pinterest');
 const sizesFor=n=>isSquare(n)?['q1','q2','q4']:isVideo(n)?['w','l']:SIZES;
 const sizeOf=n=>sizesFor(n).includes(n.ts)?n.ts:defSize(n);
 function tileList(){return[...vis].sort((a,b)=>(a.tp||0)-(b.tp||0))}
@@ -928,6 +947,8 @@ function tileHTML(n){
     const fr=front;
     if(!live)return wrap('',fr+pb);
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${fr}</div><div class="back">${back}${lab(n.type,t(n.type))}</div></div>${pb}`)}
+  if(n.type==='place'){const m=n.meta||{};
+    return wrap(' plc',`${mapHTML(n)}${lab('place',n.title)}`)}
   if(n.type==='link'){const m=n.meta||{},st=siteOf(n.url),pb=PLAYABLE.includes(st.k)?PB:GL(n.url),info=`<div class="tc"><h4>${esc(linkTitle(n))}</h4>${m.creator?`<p class="mt">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sm">${esc(m.summary)}</p>`:''}</div>${lab(st.i,st.name)}`;
     const cv=linkCover(n);
     if(!cv)return wrap('',(sz==='s'?`<div class="tc"><div class="big">${ic(st.i)}</div></div>${lab(st.i,st.name)}`:info)+pb);
@@ -1038,6 +1059,7 @@ function endLP(){if(!LP)return;clearTimeout(LP.t);const L=LP;LP=null;
 addEventListener('pointerup',endLP);addEventListener('pointercancel',endLP);
 tg.addEventListener('click',e=>{const el=e.target.closest('.tl');if(TE.justFired||TE.on){return}if(!el)return;const n=notes.find(x=>x.id===el.dataset.id);
   const op=e.target.closest('[data-open]');if(n&&op){openOut(op.dataset.open);return}
+  if(n&&e.target.closest('[data-map]')){openMap(n);return}
   if(n&&e.target.closest('[data-play]')){playNote(n,el);return}if(n){activeId=n.id;openEditor(n)}});
 tv.addEventListener('click',e=>{if(TE.on&&!TE.justFired&&!e.target.closest('.tl'))exitEdit()});
 /* pinch: in on the cards for tiles, out on the tiles for cards (like Bookshelf's shelf) */
@@ -1178,6 +1200,7 @@ function openAdd(){
     else if(k==='draw')openDraw(null,async(b)=>{addNote(newNote('note',{blocks:[b]}),true)});
     else if(k==='stash')openStash();
     else if(k==='voice')openRec(b=>addNote(newNote('note',{blocks:[b]}),true));
+    else if(k==='place')openPlace();
     else openSearch(k);
   });
 }
@@ -1220,7 +1243,9 @@ function openEditor(n,focus){
   if(focus==='list'){const ci=$('.ci',w);ci&&ci.focus()}
 }
 function renderHead(){const{n,w}=ED;const m=n.meta||{};
-  const ck=isMedia(n)||n.type==='quote'?n.type:'note';$('#edChip',w).innerHTML=n.type==='link'?ic(siteOf(n.url).i)+esc(siteName(n)):ic(ck)+t(ck);
+  const ck=isMedia(n)||n.type==='quote'||n.type==='place'?n.type:'note';$('#edChip',w).innerHTML=n.type==='link'?ic(siteOf(n.url).i)+esc(siteName(n)):ic(ck)+t(ck);
+  if(n.type==='place'){$('#edHead',w).innerHTML=`<div class="maph">${mapHTML(n)}</div><textarea class="ttl" rows="1" placeholder="${t('title')}">${esc(n.title)}</textarea>${m.addr?`<p class="small">${esc(m.addr)}</p>`:''}
+      <button class="lnk" type="button" data-map="1">${ic('place')}${t('openMaps')}</button><div class="hr"></div>`;$$('[data-map]',$('#edHead',w)).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openMap(n)}));requestAnimationFrame(()=>autoGrow($('.ttl',w)));return}
   if(n.type==='link'){$('#edHead',w).innerHTML=`${linkCover(n)?`<a href="${esc(n.url)}" target="_blank" rel="noopener"><img class="lkh${isVideo(n)?' vid':''}${isMusic(n)?' sqh':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}></a>`:''}
       <textarea class="ttl" rows="1" placeholder="${t('title')}">${esc(n.title)}</textarea>${m.creator?`<p class="small">${esc(m.creator)}</p>`:''}${m.summary?`<p class="sum" id="sum">${esc(m.summary)}</p>`:''}
       <a class="lnk" href="${esc(n.url)}" target="_blank" rel="noopener">${ic('link')}${esc(t('openIn',{s:siteName(n)}))}</a><div class="hr"></div>`;requestAnimationFrame(()=>autoGrow($('.ttl',w)));return}
@@ -1286,7 +1311,7 @@ async function edClick(e){const{n,w}=ED,el=e.target;let x;
   if((x=el.closest('.wv'))){const au=x.closest('.au'),r=x.getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);
     if(PL.key!==au.dataset.k){await togglePlay(au)}const d=PL.a.duration;if(d&&isFinite(d))PL.a.currentTime=f*d;else{const b=findB(au.dataset.id);PL.pend=f*(b?b.dur:0)}return}
 }
-function isEmpty(n){if(n.type==='link')return false;if(n.type==='quote')return!(n.q||'').trim()&&!n.blocks.length;return!isMedia(n)&&!n.title.trim()&&n.blocks.every(b=>((b.k==='text'||b.k==='quote')&&!(b.v||'').trim())||(b.k==='check'&&b.items.every(i=>!i.t.trim())))}
+function isEmpty(n){if(n.type==='link'||n.type==='place')return false;if(n.type==='quote')return!(n.q||'').trim()&&!n.blocks.length;return!isMedia(n)&&!n.title.trim()&&n.blocks.every(b=>((b.k==='text'||b.k==='quote')&&!(b.v||'').trim())||(b.k==='check'&&b.items.every(i=>!i.t.trim())))}
 function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   // tidy: empty text blocks and empty list items go away (keep one text block in a plain note)
   n.blocks=n.blocks.filter(b=>!((b.k==='text'||b.k==='quote')&&!(b.v||'').trim()));n.blocks.forEach(b=>{if(b.k==='check')b.items=b.items.filter(i=>i.t.trim())});n.blocks=n.blocks.filter(b=>!(b.k==='check'&&!b.items.length));
@@ -1307,6 +1332,7 @@ function openMore(){const{n}=ED;
 /* what "copy" puts on the clipboard: the note's own words, ready to paste (a prompt, an idea, a link) */
 function copyText(n){const m=n.meta||{},L=[];
   if(n.type==='link')return n.url||'';
+  if(n.type==='place')return[n.title,(n.meta||{}).addr].filter(Boolean).join(', ');
   if(isMedia(n))return[n.title,metaLine(n)].filter(Boolean).join(' — ');
   for(const b of n.blocks||[]){if(b.k==='text'&&b.v.trim())L.push(b.v.trim());if(b.k==='quote'&&b.v.trim())L.push(`“${b.v.trim()}”`+(b.by?' — '+b.by:''));if(b.k==='check'&&b.items.length)L.push(b.items.map(i=>(i.d?'☑ ':'☐ ')+i.t).join('\n'))}
   return L.length?L.join('\n\n'):(n.title||'')}
@@ -1350,6 +1376,8 @@ function appLink(u){const s=siteOf(u).k;try{
   if(s==='tiktok'){const id=(u.match(/video\/(\d+)/)||[])[1];if(id)return'snssdk1233://aweme/detail/'+id}
   if(s==='youtube'){const id=ytId(u);if(id)return'youtube://www.youtube.com/watch?v='+id}
   if(s==='spotify'){const m=u.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(\w+)\/(\w+)/);if(m)return`spotify:${m[1]}:${m[2]}`}}catch(e){}return''}
+function tryApp(app,fallback){let left=false;const off=()=>{left=true};addEventListener('blur',off);addEventListener('pagehide',off);document.addEventListener('visibilitychange',off);
+  location.href=app;setTimeout(()=>{removeEventListener('blur',off);removeEventListener('pagehide',off);document.removeEventListener('visibilitychange',off);if(!left&&!document.hidden)fallback()},1500)}
 function openOut(u){const app=STANDALONE&&appLink(u);if(!app){window.open(u,'_blank','noopener');return}
   /* try the app; if nothing took over after a moment (app not installed), open the web page instead */
   let left=false;const off=()=>{left=true};addEventListener('blur',off);addEventListener('pagehide',off);document.addEventListener('visibilitychange',off);
@@ -1499,6 +1527,34 @@ async function wiki(q,sg){const j=await getJSON('https://en.wikipedia.org/w/api.
   return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const d=p.description||'',by=d.match(/\bby (.+)$/i),y=(p.title+' '+d).match(/\b(18|19|20)\d{2}\b/);
     return{title:p.title.replace(/\s*\((?:[^)]*\b(?:film|movie|documentary|TV series|miniseries)\b[^)]*)\)\s*$/i,''),creator:by?by[1]:'',year:y?+y[0]:null,cover:p.thumbnail?p.thumbnail.source:'',thumb:p.thumbnail?p.thumbnail.source:'',summary:short(p.extract||''),genre:by?'':d.replace(/^\d{4}\s*/,''),desc:d,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),tag:y?'':d}})}
 function tvmap(s){const im=s.image||{};return{tvm:s.id,title:s.name,creator:(s.network&&s.network.name)||(s.webChannel&&s.webChannel.name)||'',year:yr(s.premiered),cover:httpsify(im.original||im.medium),thumb:httpsify(im.medium),summary:short(s.summary),genre:(s.genres||[])[0]||'',extra:s.status==='Ended'?t('ended'):s.status==='Running'?t('seasons'):'',url:s.url||''}}
+/* ---------- places: an address with a little map; the pin opens it in Maps ---------- */
+async function photon(q,sg){const j=await getJSON('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q),sg);
+  return(j.features||[]).map(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];const street=[p.street,p.housenumber].filter(Boolean).join(' ');
+    const addr=[p.name&&p.name!==street&&p.street?street:'',p.district,p.city||p.county,p.country].filter((x,i,a)=>x&&a.indexOf(x)===i&&x!==p.name).join(', ');
+    return{title:p.name||street||p.city||p.country||'',addr,lat:c[1],lon:c[0],kind:p.osm_value||''}}).filter(x=>x.title&&x.lat!=null)}
+function openPlace(){
+  const s=sheet(`<h3>${t('findPlace')}</h3><label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('place')}</span></label><div class="res" id="msr"></div>`,'msb');
+  const inp=$('#msq',s),out=$('#msr',s);let ctl=null,tm=0,rows=[],seq=0;inp.focus();
+  const draw=st=>{const q=inp.value.trim();let h=q?`<button class="r" data-m="1"><span class="th sq">${ic('place')}</span><span><b>${esc(t('noLoc',{q}))}</b></span></button>`:'';
+    if(st==='busy')h+=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;else if(st==='err')h+=`<p class="hint">${t('offline')}</p>`;else if(st==='none')h+=`<p class="hint">${t('noRes')}</p>`;
+    h+=rows.map((r,i)=>`<button class="r" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join('');out.innerHTML=h};
+  inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();if(q.length<2){rows=[];draw();return}draw(rows.length?'':'busy');
+    tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{const r=await photon(q,ctl.signal);if(my!==seq)return;rows=r;draw(r.length?'':'none')}catch(e){if(e.name==='AbortError'||my!==seq)return;rows=[];draw('err')}},350)});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
+  out.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;const r=b.dataset.m?{title:inp.value.trim(),addr:''}:rows[+b.dataset.i];if(!r||!r.title)return;closeSheet(s);
+    const n=newNote('place',{title:r.title,meta:{addr:r.addr||'',lat:r.lat??null,lon:r.lon??null,kind:r.kind||''}});addNote(n);toast(`${t('place')} · ${r.title}`)});
+  draw()}
+/* a square of map tiles centred on the place (OpenStreetMap data, CARTO tiles); the glass pin sits on the spot */
+function mapHTML(n,pin=true){const m=n.meta||{};
+  if(m.lat==null||m.lon==null)return`<div class="map none">${ic('place')}</div>`;
+  const z=16,N=2**z,x=(m.lon+180)/360*N,lr=m.lat*Math.PI/180,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*N,tx=Math.floor(x),ty=Math.floor(y);
+  let im='';for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)im+=`<img src="https://${'abcd'[(dx+dy+4)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${tx+dx}/${ty+dy}@2x.png" alt="" style="left:${(dx+1)*256}px;top:${(dy+1)*256}px" onerror="this.style.visibility='hidden'">`;
+  return`<div class="map"><div class="mg"><div class="mt" style="transform:translate(${-Math.round(256+(x-tx)*256)}px,${-Math.round(256+(y-ty)*256)}px)">${im}</div></div>${pin?`<button class="gpin" data-map="1" type="button" aria-label="${t('openMaps')}"><span></span></button>`:''}<span class="mapc">© OpenStreetMap · CARTO</span></div>`}
+function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join(', '),ll=m.lat!=null?`${m.lat},${m.lon}`:'';
+  const web=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q||ll)}`;
+  if(!STANDALONE){window.open(web,'_blank','noopener');return}
+  /* Google Maps app if it is there, otherwise Apple Maps; never an empty browser sheet */
+  tryApp(`comgooglemaps://?q=${encodeURIComponent(q||ll)}${ll?'&center='+ll+'&zoom=16':''}`,()=>{location.href=`maps://?q=${encodeURIComponent(n.title||q)}${ll?'&ll='+ll:''}`})}
 function openSearch(type){
   const s=sheet(`<h3>${t('find',{t:t(type).toLocaleLowerCase(LANG)}).replace(/^./,c=>c.toLocaleUpperCase(LANG))}</h3>
     <label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic(type)}</span></label>
