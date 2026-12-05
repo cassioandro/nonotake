@@ -220,6 +220,7 @@ body.editing .app{visibility:hidden}
 .msi{display:flex;align-items:center;height:56px;border-radius:99px;background:rgba(255,255,255,.09);padding:0 8px 0 20px;font:300 19px 'Inter Tight',sans-serif}
 .msi input{flex:1;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none;border-radius:0}
 .msi input::-webkit-search-cancel-button{display:none}
+.msi .clr{flex:none;width:34px;height:34px;margin-right:2px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}.msi .clr .i{width:15px;height:15px}.msi .clr[hidden]{display:none}
 .res{overflow:auto;overscroll-behavior:contain;margin:0 -22px;padding:0 0 10px}
 .r{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;padding:9px 22px;min-height:72px}
 .r:active{background:rgba(255,255,255,.07)}
@@ -595,7 +596,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.19.2';
+const VERSION='1.19.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1607,7 +1608,7 @@ async function photon(q,sg){const j=await getJSON('https://photon.komoot.io/api/
     return{title:p.name||street||p.city||p.country||'',addr,lat:c[1],lon:c[0],kind:p.osm_value||''}}).filter(x=>x.title&&x.lat!=null)}
 function openPlace(){
   const s=sheet(`<h3>${t('findPlace')}</h3><label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('place')}</span></label><div class="res" id="msr"></div>`,'msb');
-  const inp=$('#msq',s),out=$('#msr',s);let ctl=null,tm=0,rows=[],seq=0;inp.focus();
+  const inp=$('#msq',s),out=$('#msr',s);let ctl=null,tm=0,rows=[],seq=0;clearable(inp);inp.focus();
   const draw=st=>{const q=inp.value.trim();let h=q?`<button class="r" data-m="1"><span class="th sq">${ic('place')}</span><span><b>${esc(t('noLoc',{q}))}</b></span></button>`:'';
     if(st==='busy')h+=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;else if(st==='err')h+=`<p class="hint">${t('offline')}</p>`;else if(st==='none')h+=`<p class="hint">${t('noRes')}</p>`;
     h+=rows.map((r,i)=>`<button class="r" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join('');out.innerHTML=h};
@@ -1676,6 +1677,11 @@ async function changePin(){const rec=LK.get();if(!rec)return;const o=await pinPa
   const salt=crypto.getRandomValues(new Uint8Array(16)),nk=await deriveKey(a.pin,salt);
   for(const n of notes)if(n.kind==='secret'&&n.enc){const bl=n._open?n.blocks:await decJSON(ok,n.enc);n.enc=await encJSON(nk,bl);await dbPutPlain({...n,blocks:[],_open:undefined})}
   LK.set({salt:b64(salt),check:await encJSON(nk,'nonotake')});KEY=nk;toast(t('pinDone'))}
+/* search fields: an × to clear, and tapping back in selects the old words so a new search replaces them */
+function clearable(inp){const x=document.createElement('button');x.type='button';x.className='clr';x.setAttribute('aria-label','Clear');x.innerHTML=ic('x');x.hidden=true;
+  inp.after(x);const sync=()=>{x.hidden=!inp.value};inp.addEventListener('input',sync);
+  x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';inp.dispatchEvent(new Event('input'));inp.focus()});
+  inp.addEventListener('focus',()=>{if(inp.value)setTimeout(()=>{try{inp.setSelectionRange(0,inp.value.length)}catch(e){inp.select()}},0)});sync()}
 const itemOf=(r,type)=>({type:r.kind||(type==='music'?'track':type),title:r.title,meta:{doc:r.doc?1:0,tvm:r.tvm||null,preview:r.preview||'',creator:r.creator||'',year:r.year||null,cover:r.cover||'',summary:r.summary||'',genre:r.genre||'',extra:r.extra||'',url:r.url||''}});
 function setTitle(n){const it=n.items||[];return it.length?(it[0].title||'')+(it.length>1?` +${it.length-1}`:''):t(n.base)}
 function openSearch(type,opt={}){const into=opt.into||null;
@@ -1683,7 +1689,7 @@ function openSearch(type,opt={}){const into=opt.into||null;
     <label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic(type)}</span></label>
     <p class="hint sph">${t('setPick')}</p><div class="res" id="msr"></div><div class="setbar" hidden><button type="button" class="setgo"></button></div>`,'msb');
   const inp=$('#msq',s),out=$('#msr',s),bar=$('.setbar',s);let ctl=null,tm=0,rows=[],seq=0;const picked=new Map();
-  inp.focus();
+  clearable(inp);inp.focus();
   const sq=SQUARE(type),key=r=>norm(r.title)+'|'+(r.year||'')+'|'+(r.kind||'');
   function syncBar(){bar.hidden=!picked.size;$('.setgo',s).textContent=into?`${t('addMore')} · ${picked.size}`:picked.size===1?t('add1'):t('setAdd',{n:picked.size})}
   function draw(state){const q=inp.value.trim();let h='';
