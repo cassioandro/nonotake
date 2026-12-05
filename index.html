@@ -104,7 +104,7 @@ body.editing .app{visibility:hidden}
 .lpm span{font-size:12px;opacity:.78;display:flex;gap:5px;align-items:center}.lpm span .i{width:12px;height:12px}
 .lpd{position:absolute;top:9px;right:10px;display:flex;gap:4px;z-index:2}.lpd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:background .3s}.lpd i.on{background:#fff}
 .lpt .lps{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto;box-shadow:none}
-.lpt .lpm{top:0;bottom:auto;padding:9px 11px 22px;background:linear-gradient(rgba(0,0,0,.62),transparent)}.lpt .lpm b{font-size:13px}.lpt .lpm span{display:none}
+.lpt.all{position:absolute;inset:0;z-index:0}.lpt.all .lps{background:none}.lpt .lpm{top:0;bottom:auto;padding:9px 11px 22px;background:linear-gradient(rgba(0,0,0,.62),transparent)}.lpt .lpm b{font-size:13px}.lpt .lpm span{display:none}
 .thg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;align-items:start}
 .thg img{width:100%;height:auto;border-radius:12px;display:block;background:rgba(255,255,255,.06)}
 .thg img:only-child{grid-column:1/-1}
@@ -525,7 +525,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.14.3';
+const VERSION='1.14.4';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -752,7 +752,7 @@ const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){re
 function noteLinks(n){if(n.type!=='note')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
 const noUrls=t=>String(t||'').replace(URLG,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 /* each slider remembers where it is, so a redraw never jumps or skips a link */
-const ROT=new Map(),ROT_SHOW=1000,ROT_MOVE=600;
+const ROT=new Map(),ROT_SHOW=1500,ROT_MOVE=600;
 const rotAt=(k,len)=>{const st=ROT.get(k);return st?st.i%len:0};
 function rotSty(n,k){return`data-k="${n.id+k}"`}
 function lpSlides(n,L,anchors,cap=true,i0=0){return L.map((u,k)=>{const p=(n.lp||{})[u]||{},tag=anchors?'a':'div';
@@ -904,7 +904,10 @@ function tileHTML(n){
     :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txt&&(!list||sz!=='w')?`<p>${esc(txt)}</p>`:''}${list}</div>`;
   const labTxt=sz==='s'?(n.title||txt||t(kind)):items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
-  const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:NL.length?`<div class="lpt"><div class="lps${NL.length>1?' rot':''}" ${rotSty(n,'t')}>${lpSlides(n,NL,false,sz!=='s',rotAt(n.id+'t',NL.length))}</div></div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
+  /* notes with links: the text and every link take turns in one quick rotation */
+  if(NL.length&&!photo){const i0=rotAt(n.id+'t',NL.length+1);
+    return wrap('',`<div class="lpt all"><div class="lps rot" ${rotSty(n,'t')}><div class="s${i0===0?' on':''}">${body}</div>${lpSlides(n,NL,false,sz!=='s',i0-1)}</div></div>${lab(kind,labTxt)}`)}
+  const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
   if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${body}</div>${second}</div>${lab(photo||NL.length?kind:'voice',labTxt)}`)}
   return wrap('',body+lab(kind,labTxt));
