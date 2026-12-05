@@ -286,6 +286,8 @@ body.editing .app{visibility:hidden}
 .sum.open{-webkit-line-clamp:unset;display:block}
 .lnk{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--ink);font-size:14.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
 .hr{height:1px;background:var(--hair);margin:16px 0 18px}
+.cpy{position:absolute;top:14px;right:14px;z-index:5;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.cpy .i{width:17px;height:17px}.cpy.done,.rb.done{background:rgba(255,255,255,.3)}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
 .edd{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;margin-left:-12px;border-radius:999px;color:var(--mute);cursor:pointer}
 .edd:active{background:rgba(255,255,255,.08)}.edd .i{width:15px;height:15px}.edd i .i{width:12px;height:12px;opacity:.6}
@@ -543,7 +545,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.16.2';
+const VERSION='1.16.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -586,6 +588,7 @@ const P={
   cam2:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".7"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   pen:'<path d="M14.5 5.5l4 4L8 20H4v-4z"/>',
   music:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
@@ -845,7 +848,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${copyText(n)?`<button class="cpy" data-copy="1" type="button" aria-label="Copy">${ic('copy')}</button>`:''}<div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -875,6 +878,7 @@ track.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onScroll)
 track.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;
   if(e.target.closest('.swap')){if(i===active)openCovers(vis[i]);return}
+  {const cb=e.target.closest('[data-copy]');if(cb){if(i===active)copyNote(vis[i],cb);else center(i,true);return}}
   if(e.target.closest('.lps a')){if(i!==active){e.preventDefault();center(i,true)}return}
   {const op=e.target.closest('[data-open]');if(op){if(i===active)openOut(op.dataset.open);else center(i,true);return}}
   if(e.target.closest('[data-play]')&&i===active){playNote(vis[i],c);return}
@@ -1199,7 +1203,7 @@ function autoGrow(el){el.style.height='auto';el.style.height=el.scrollHeight+'px
 function openEditor(n,focus){
   if(ED)closeEditor();
   const w=document.createElement('div');w.className='ed';w.setAttribute('role','dialog');
-  w.innerHTML=`<div class="edt"><button class="rb" data-a="close" aria-label="Close">${ic('back')}</button><span class="chip" id="edChip"></span><button class="rb" data-a="more" aria-label="More">${ic('dots')}</button></div>
+  w.innerHTML=`<div class="edt"><button class="rb" data-a="close" aria-label="Close">${ic('back')}</button><span class="chip" id="edChip"></span><button class="rb" data-a="copy" aria-label="Copy">${ic('copy')}</button><button class="rb" data-a="more" aria-label="More">${ic('dots')}</button></div>
     <div class="eds"><div class="edi"><div id="edHead"></div><div id="edBlocks"></div><p class="foot" id="edFoot"></p></div></div>
     <div class="tbar"><button data-add="text" aria-label="${t('note')}">${ic('text')}</button><button data-add="check" aria-label="${t('list')}">${ic('list')}</button><button data-add="quote" aria-label="${t('quote')}">${ic('quote')}</button><button data-add="photo" aria-label="${t('photo')}">${ic('photo')}</button><button data-add="draw" aria-label="${t('draw')}">${ic('draw')}</button><button data-add="audio" aria-label="${t('voice')}">${ic('voice')}</button></div>`;
   document.body.append(w);document.body.classList.add('editing');ED={n,w};tint(n);
@@ -1265,7 +1269,7 @@ function addBlock(k){const{n}=ED;
   const b=k==='text'?blk('text',{v:''}):k==='quote'?blk('quote',{v:'',by:''}):blk('check',{items:[{id:uid(),t:'',d:false}]});n.blocks.push(b);save(n);renderBlocks();
   const f=$(`.blk[data-id="${b.id}"] .tb, .blk[data-id="${b.id}"] .ci, .blk[data-id="${b.id}"] .qta`,ED.w);if(f)f.focus();scrollEdEnd()}
 async function edClick(e){const{n,w}=ED,el=e.target;let x;
-  if((x=el.closest('[data-a]'))){if(x.dataset.a==='close')closeEditor();else openMore();return}
+  if((x=el.closest('[data-a]'))){if(x.dataset.a==='close')closeEditor();else if(x.dataset.a==='copy')copyNote(ED.n,x);else openMore();return}
   if((x=el.closest('[data-add]'))){addBlock(x.dataset.add);return}
   if((x=el.closest('[data-st]'))){n.status=+x.dataset.st;$$('[data-st]',w).forEach(y=>y.setAttribute('aria-pressed',y===x));save(n);return}
   if((x=el.closest('[data-r]'))){const r=+x.dataset.r;n.rating=n.rating===r?0:r;$$('[data-r]',w).forEach(y=>y.classList.toggle('on',+y.dataset.r<=n.rating));save(n);return}
@@ -1300,6 +1304,15 @@ function openMore(){const{n}=ED;
       toast(t('deleted'),t('undo'),async()=>{notes.push(n);await save(n,true);render(n.id)});
       setTimeout(()=>{if(!notes.includes(n))(n.blocks||[]).forEach(b=>b.b&&blobDel(b.b).catch(()=>{}))},6000)}
   })}
+/* what "copy" puts on the clipboard: the note's own words, ready to paste (a prompt, an idea, a link) */
+function copyText(n){const m=n.meta||{},L=[];
+  if(n.type==='link')return n.url||'';
+  if(isMedia(n))return[n.title,metaLine(n)].filter(Boolean).join(' — ');
+  for(const b of n.blocks||[]){if(b.k==='text'&&b.v.trim())L.push(b.v.trim());if(b.k==='quote'&&b.v.trim())L.push(`“${b.v.trim()}”`+(b.by?' — '+b.by:''));if(b.k==='check'&&b.items.length)L.push(b.items.map(i=>(i.d?'☑ ':'☐ ')+i.t).join('\n'))}
+  return L.length?L.join('\n\n'):(n.title||'')}
+async function copyNote(n,btn){const txt=copyText(n);if(!txt)return;let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(_){}}
+  if(ok){toast(t('copied'));if(btn){const h=btn.innerHTML;btn.innerHTML=ic('check');btn.classList.add('done');setTimeout(()=>{btn.innerHTML=h;btn.classList.remove('done')},1300)}}}
 function asText(n){const m=n.meta||{},L=[];if(n.type==='quote'){L.push(`“${n.q||''}”`);if(n.by||n.src)L.push('— '+[n.by,n.src].filter(Boolean).join(', '))}if(n.title)L.push(n.title);if(isMedia(n)){L.push([t(n.type),metaLine(n)].filter(Boolean).join(' · '));if(n.rating)L.push('★'.repeat(n.rating))}
   for(const b of n.blocks){if(b.k==='text'&&b.v.trim())L.push('',b.v.trim());if(b.k==='quote'&&b.v.trim())L.push('',`“${b.v.trim()}”`+(b.by?' — '+b.by:''));if(b.k==='check')L.push('',...b.items.map(i=>(i.d?'☑ ':'☐ ')+i.t))}
   if(m.url)L.push('',m.url);return L.join('\n')}
