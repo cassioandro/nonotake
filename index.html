@@ -303,6 +303,21 @@ body.editing .app{visibility:hidden}
 .tl.q1.plc .gpin{transform:translate(-50%,-100%) scale(.75);transform-origin:50% 100%}.tl.plc .mapc{display:none}
 .maph .map{border-radius:16px;margin:4px 0 14px;max-width:340px;margin-left:auto;margin-right:auto;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
 button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.kinds button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:0;font:inherit;font-size:13px;color:var(--mute);background:rgba(255,255,255,.07);cursor:pointer}
+.kinds button .i{width:15px;height:15px}.kinds button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#111}
+.ed.k-secret .tbar [data-add=photo],.ed.k-secret .tbar [data-add=draw],.ed.k-secret .tbar [data-add=audio]{display:none}
+.ed.k-prompt .tb,.card .tx.mono,.tl .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;letter-spacing:-.01em}
+.card.scr .in{display:flex;flex-direction:column}.card.scr .chip{align-self:flex-start}.secm{margin:auto;display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:14px;padding-bottom:30px}
+.secm .gl{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}.secm .gl .i{width:30px;height:30px}
+.tl .big2{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.tl .big2 .i{width:34%;height:34%;opacity:.9}
+.cpy.wide{width:auto;padding:0 14px 0 12px;gap:6px;display:flex;align-items:center;font:600 13px/1 inherit;border-radius:999px;font-family:inherit}
+.pinb{text-align:center}.pinb .pnt{margin-bottom:6px}.pinb .pns{max-width:300px;margin:0 auto 6px}
+.pdots{position:relative;display:flex;justify-content:center;gap:16px;margin:22px 0 10px;cursor:text}
+.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.55);transition:background .15s}.pdots i.on{background:#fff;border-color:#fff}
+.pdots input{position:absolute;inset:-10px 0;width:100%;opacity:0;font-size:16px;border:0;background:none;color:transparent}
+.pdots.shk{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pnm{min-height:20px;color:#ff8a80;font-size:13px;margin:0}
 .foot{font-size:12.5px;color:var(--faint);margin:26px 0 0}
 .edd{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;margin-left:-12px;border-radius:999px;color:var(--mute);cursor:pointer}
 .edd:active{background:rgba(255,255,255,.08)}.edd .i{width:15px;height:15px}.edd i .i{width:12px;height:12px;opacity:.6}
@@ -560,7 +575,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.17.1';
+const VERSION='1.18.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -597,6 +612,9 @@ const P={
   grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   cards:'<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 7v10M20 7v10"/>',
   focus:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.6"/>',
+  idea:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  prompt:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>',
+  secret:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   place:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
   stash:'<path d="M4 13l2.5-7h11l2.5 7v6H4z"/><path d="M4 13h5l1 2h4l1-2h5M12 3v7M9.5 7.5L12 10l2.5-2.5"/>',
   play2:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
@@ -627,7 +645,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- place:'Place',places:'Places',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ place:'Place',places:'Places',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Type it once more',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'Focus',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
@@ -640,7 +658,7 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- place:'Yer',places:'Yerler',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Odak',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ place:'Yer',places:'Yerler',kNote:'Not',idea:'Fikir',prompt:'Prompt',secret:'Gizli',ideas:'Fikirler',prompts:'Promptlar',secrets:'Gizliler',locked:'Kilitli · açmak için dokun',pinNew:'6 haneli bir PIN seç',pinAgain:'Bir kez daha yaz',pinEnter:'PIN’ini gir',pinWrong:'Yanlış PIN',pinDiff:'İki PIN aynı değil, tekrar dene',pinWarn:'Gizli notlar bu telefonda bu PIN ile şifrelenir. PIN’i unutursan açılamazlar.',pinChange:'Gizli PIN’i değiştir',pinOld:'Şu anki PIN',pinDone:'PIN değişti',secOnly:'Gizli notlarda sadece yazı ve liste olabilir',copyP:'Kopyala',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Odak',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -650,7 +668,7 @@ const MEDIA=['book','series','movie','doc','podcast','album','track'];
 const ADDM=['book','series','movie','podcast','music','place'];
 const KIND={movie:['movie','doc'],music:['album','track']};
 const inKind=(k,ty)=>(KIND[k]||[k]).includes(ty);
-const PLURAL={place:'places',music:'albums',link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
+const PLURAL={idea:'ideas',prompt:'prompts',secret:'secrets',place:'places',music:'albums',link:'stashP',book:'books',series:'seriesP',movie:'movies',doc:'docs',podcast:'podcasts',album:'albums',track:'tracks2'};
 const VERB={music:'listen',book:'read',series:'watch',movie:'watch',doc:'watch',podcast:'listen',album:'listen',track:'listen'};
 const SQUARE=t=>t==='podcast'||t==='album'||t==='track'||t==='music';
 const isMedia=n=>MEDIA.includes(n.type);
@@ -661,7 +679,7 @@ let DB;
 function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('nonotake',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('notes',{keyPath:'id'});d.createObjectStore('blobs')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function tx(store,mode,fn){return new Promise((ok,no)=>{const x=DB.transaction(store,mode),s=x.objectStore(store);const r=fn(s);x.oncomplete=()=>ok(r&&r.result);x.onerror=()=>no(x.error);x.onabort=()=>no(x.error)})}
 const dbAll=()=>tx('notes','readonly',s=>s.getAll());
-const dbPut=n=>tx('notes','readwrite',s=>s.put(n)).catch(e=>{toast(t('full'));throw e});
+let dbPut=n=>tx('notes','readwrite',s=>s.put(n)).catch(e=>{toast(t('full'));throw e});
 const dbDel=id=>tx('notes','readwrite',s=>s.delete(id));
 const blobPut=(k,b)=>tx('blobs','readwrite',s=>s.put(b,k)).catch(e=>{toast(t('full'));throw e});
 const blobGet=k=>tx('blobs','readonly',s=>s.get(k));
@@ -682,7 +700,7 @@ function sortN(){notes.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.cr
 function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
 function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
 function matchF(n){if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
-function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return inKind(k,n.type)&&(FL.s<0||(n.status|0)===FL.s)}
+function matchK(n){const k=FL.k;if(k==='all')return true;if(k==='notes')return n.type==='note';if(k==='lists')return n.type==='note'&&hasList(n);if(k==='quotes')return n.type==='quote';if(k==='idea'||k==='prompt'||k==='secret')return n.kind===k;if(k==='media')return isMedia(n)&&(FL.s<0||(n.status|0)===FL.s);return inKind(k,n.type)&&(FL.s<0||(n.status|0)===FL.s)}
 function textOf(n){const m=n.meta||{};return[m.addr,n.title,n.q,n.by,n.src,n.url,n.site,m.creator,m.genre,m.year,m.summary,...(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='quote'?b.v+' '+(b.by||''):b.k==='check'?(b.items||[]).map(i=>i.t).join(' '):'')].join(' ').toLocaleLowerCase(LANG)}
 function visible(){const q=$('#q').value.trim().toLocaleLowerCase(LANG);return notes.filter(n=>matchF(n)&&(!q||textOf(n).includes(q)))}
 
@@ -792,7 +810,7 @@ const TLDS='com|net|org|edu|gov|info|biz|app|dev|io|ai|co|me|design|studio|art|x
 const URLG=new RegExp(`https?:\\/\\/[^\\s<>"']+|(?<![@\\w.\\/-])(?:www\\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${TLDS})(?![\\w-])(?:\\/[^\\s<>"']*)?`,'gi');
 const fullUrl=m=>{const u=m.replace(/[).,;:!?'"]+$/,'');return/^https?:\/\//i.test(u)?u:'https://'+u};
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-function noteLinks(n){if(n.type!=='note')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
+function noteLinks(n){if(n.type!=='note'||n.kind==='secret')return[];const out=[];for(const b of n.blocks||[])if(b.k==='text')for(const m of String(b.v||'').match(URLG)||[]){const u=fullUrl(m);if(!out.includes(u))out.push(u)}return out.slice(0,8)}
 /* note text with its links shown short (site.com/page) and tappable */
 function linkHTML(t){t=String(t||'').trim();let out='',last=0;for(const m of t.matchAll(URLG)){const raw=m[0],u=fullUrl(raw),core=raw.slice(0,raw.length-(raw.length-raw.replace(/[).,;:!?'"]+$/,'').length));
   let lb=core.replace(/^https?:\/\//i,'').replace(/^www\./i,'').replace(/\/$/,'');if(lb.length>34)lb=lb.slice(0,32)+'…';
@@ -829,6 +847,8 @@ setInterval(()=>{if(document.hidden)return;const now=Date.now();
     sl.forEach((c,j)=>{c.classList.toggle('on',j===i);c.classList.toggle('was',j===cur)});
     el.querySelectorAll('.lpd i').forEach((d,j)=>d.classList.toggle('on',j===i));st.i=i;st.next=now+ROT_MOVE+ROT_SHOW}},100);
 function cardHTML(n,i){
+  if(n.kind==='secret'){const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
+    return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<div class="secm"><span class="gl">${ic('secret')}</span>${t('locked')}</div></div></div>`}
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
   if(n.type==='place'){const m=n.meta||{};
@@ -857,7 +877,7 @@ function cardHTML(n,i){
   for(const b of n.blocks||[]){
     if(b.k==='photo'||b.k==='draw'){imgs.push(`<img data-b="${esc(b.b)}" class="${b.k==='draw'?'dr':''}" alt="">`);continue}
     flushImgs();
-    if(b.k==='text'&&b.v.trim())body+=`<p class="tx">${linkHTML(b.v)}</p>`;
+    if(b.k==='text'&&b.v.trim())body+=`<p class="tx${n.kind==='prompt'?' mono':''}">${linkHTML(b.v)}</p>`;
     else if(b.k==='check'&&b.items.length){const it=b.items,sh=it.slice(0,7);
       body+=`<div class="cli">${sh.map(x=>`<div class="row${x.d?' d':''}" data-b="${b.id}" data-it="${x.id}"><button class="ck" type="button" aria-label="✓">${ic('check')}</button><span>${esc(x.t)||'&nbsp;'}</span></div>`).join('')}${it.length>7?`<div class="more">${t('more',{n:it.length-7})}</div>`:''}</div>`}
     else if(b.k==='quote'&&b.v.trim())body+=`<blockquote class="bq">“${esc(b.v.trim())}”</blockquote>${b.by?`<p class="bqb">— ${esc(b.by)}</p>`:''}`;
@@ -866,7 +886,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${copyText(n)?`<button class="cpy" data-copy="1" type="button" aria-label="Copy">${ic('copy')}</button>`:''}<div class="in"><span class="chip">${ic(kind)}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}<div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -930,6 +950,7 @@ const sizeOf=n=>sizesFor(n).includes(n.ts)?n.ts:defSize(n);
 function tileList(){return[...vis].sort((a,b)=>(a.tp||0)-(b.tp||0))}
 function sizeTiles(){const tv=$('#tv'),W=Math.min(tv.clientWidth||innerWidth,620)-28,gap=8,c=Math.floor((W-gap*3)/4);const R=document.documentElement.style;R.setProperty('--cell',c+'px');R.setProperty('--gap',gap+'px');R.setProperty('--row',((c*1.5-gap*2)/3)+'px')}
 function tileHTML(n){
+  if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="big2">${ic('secret')}</div><div class="lb">${ic('secret')}<span>${esc(n.title||t('secret'))}</span></div></div>`}
   const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id),bl=n.blocks||[],sel=TE.on&&TE.sel===n.id?' sel':'';
   const wrap=(cls,inner)=>`<div class="tl ${sz}${cls}${sel}" data-id="${n.id}" style="--tc:${col}">${inner}</div>`;
   const lab=(k,txt)=>`<div class="lb">${ic(k)}<span>${esc(txt)}</span></div>`;
@@ -967,7 +988,7 @@ function tileHTML(n){
   const aud=bl.find(b=>b.k==='audio');
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
   const body=sz==='s'?`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
-    :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txtH&&(!list||sz!=='w')?`<p>${txtH}</p>`:''}${list}</div>`;
+    :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txtH&&(!list||sz!=='w')?`<p${n.kind==='prompt'?' class="mono"':''}>${txtH}</p>`:''}${list}</div>`;
   const labTxt=sz==='s'?(n.title||txt||t(kind)):items.length?`${done}/${items.length}`:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
   /* notes with links: the text and every link take turns in one quick rotation */
@@ -976,7 +997,7 @@ function tileHTML(n){
   const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
   if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${body}</div>${second}</div>${lab(photo||NL.length?kind:'voice',labTxt)}`)}
-  return wrap('',body+lab(kind,labTxt));
+  return wrap('',body+lab(n.kind||kind,labTxt));
 }
 /* shorten text until it fits the tile, so no line is ever cut in half */
 function fitTile(el){for(const c of el.querySelectorAll('.tc,.inf,.back')){let guard=40;
@@ -1077,8 +1098,8 @@ function fltName(){const k=FL.k;const base=k==='all'?t('all'):k==='notes'?t('not
   if(k==='all'&&FL.d)return t('when')[FL.d];
   return base+(FL.s>=0&&(k==='media'||VERB[k])?' · '+stNames(k)[FL.s]:'')+(FL.d?' · '+t('when')[FL.d]:'')}
 function openFilter(){
-  const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):inKind(k,n.type))).length;
-  const keys=['all','notes','lists','link','media',...ADDM];
+  const cnt=k=>notes.filter(n=>k==='all'||(k==='notes'?n.type==='note':k==='quotes'?n.type==='quote':k==='lists'?n.type==='note'&&hasList(n):k==='media'?isMedia(n):['idea','prompt','secret'].includes(k)?n.kind===k:inKind(k,n.type))).length;
+  const keys=['all','notes','lists','idea','prompt','secret','link','media',...ADDM];
   const name=k=>k==='all'?t('all'):k==='notes'?t('notes'):k==='lists'?t('lists'):k==='quotes'?t('quotes'):k==='media'?t('media'):t(PLURAL[k]);
   const s=sheet(`<div class="shh"><h3>${t('show')}</h3><div class="segs sm">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${FL.d===d}">${t('whenS')[d]}</button>`).join('')}</div></div><div class="lst">${keys.map(k=>`<button class="lrow" data-k="${k}" aria-pressed="${FL.k===k}">${k==='all'||k==='media'?'<span style="width:22px"></span>':ic(k==='notes'?'note':k==='lists'?'list':k==='quotes'?'quote':k==='link'?'stash':k)}${name(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div><div id="sf"></div>`);
   const sf=()=>{const k=FL.k,on=k==='media'||VERB[k];$('#sf',s).innerHTML=on?`<p class="lab" style="margin-bottom:8px">${t('status')}</p><div class="segs">${[-1,0,1,2].map(x=>`<button data-s="${x}" aria-pressed="${FL.s===x}">${x<0?t('anyS'):stNames(k)[x]}</button>`).join('')}</div>`:''};
@@ -1223,7 +1244,8 @@ async function storeImage(file){
 /* ---------- editor ---------- */
 let ED=null;
 function autoGrow(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
-function openEditor(n,focus){
+async function openEditor(n,focus){
+  if(n.kind==='secret'&&!n._open&&!(await unlockNote(n)))return;
   if(ED)closeEditor();
   const w=document.createElement('div');w.className='ed';w.setAttribute('role','dialog');
   w.innerHTML=`<div class="edt"><button class="rb" data-a="close" aria-label="Close">${ic('back')}</button><span class="chip" id="edChip"></span><button class="rb" data-a="copy" aria-label="Copy">${ic('copy')}</button><button class="rb" data-a="more" aria-label="More">${ic('dots')}</button></div>
@@ -1243,7 +1265,7 @@ function openEditor(n,focus){
   if(focus==='list'){const ci=$('.ci',w);ci&&ci.focus()}
 }
 function renderHead(){const{n,w}=ED;const m=n.meta||{};
-  const ck=isMedia(n)||n.type==='quote'||n.type==='place'?n.type:'note';$('#edChip',w).innerHTML=n.type==='link'?ic(siteOf(n.url).i)+esc(siteName(n)):ic(ck)+t(ck);
+  const ck=isMedia(n)||n.type==='quote'||n.type==='place'?n.type:'note';$('#edChip',w).innerHTML=n.type==='link'?ic(siteOf(n.url).i)+esc(siteName(n)):n.kind?ic(n.kind)+t(n.kind):ic(ck)+t(ck);
   if(n.type==='place'){$('#edHead',w).innerHTML=`<div class="maph">${mapHTML(n)}</div><textarea class="ttl" rows="1" placeholder="${t('title')}">${esc(n.title)}</textarea>${m.addr?`<p class="small">${esc(m.addr)}</p>`:''}
       <button class="lnk" type="button" data-map="1">${ic('place')}${t('openMaps')}</button><div class="hr"></div>`;$$('[data-map]',$('#edHead',w)).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openMap(n)}));requestAnimationFrame(()=>autoGrow($('.ttl',w)));return}
   if(n.type==='link'){$('#edHead',w).innerHTML=`${linkCover(n)?`<a href="${esc(n.url)}" target="_blank" rel="noopener"><img class="lkh${isVideo(n)?' vid':''}${isMusic(n)?' sqh':''}" src="${esc(linkCover(n))}" alt="" ${ERR('this.remove()')}></a>`:''}
@@ -1257,7 +1279,12 @@ function renderHead(){const{n,w}=ED;const m=n.meta||{};
       ${''}${m.summary?`<p class="sum" id="sum">${esc(m.summary)}</p>`:''}${m.url?`<a class="lnk" href="${esc(m.url)}" target="_blank" rel="noopener">${ic('link')}${t('openLink')}</a>`:''}${n.type==='track'||n.type==='album'?` &nbsp; <a class="lnk" href="https://open.spotify.com/search/${encodeURIComponent(n.title+' '+(m.creator||''))}" target="_blank" rel="noopener">${ic('music')}${t('spotify')}</a>`:''}<div class="hr"></div>`}
   hydrate($('#edHead',w));
   if(n.type==='quote'){$('#edHead',w).innerHTML=`<textarea class="qta" rows="2" placeholder="${t('qText')}">${esc(n.q||'')}</textarea><input class="qin" data-f="by" placeholder="${t('qBy')}" value="${esc(n.by||'')}" enterkeyhint="next"><input class="qin" data-f="src" placeholder="${t('qSrc')}" value="${esc(n.src||'')}" enterkeyhint="done"><div class="hr"></div>`;requestAnimationFrame(()=>autoGrow($('.qta',w)))}
-  else if(!isMedia(n)){$('#edHead',w).innerHTML=`<textarea class="ttl" rows="1" placeholder="${t('title')}" enterkeyhint="next">${esc(n.title)}</textarea>`;requestAnimationFrame(()=>autoGrow($('.ttl',w)))}
+  else if(!isMedia(n)){$('#edHead',w).innerHTML=`<textarea class="ttl" rows="1" placeholder="${t('title')}" enterkeyhint="next">${esc(n.title)}</textarea>${n.type==='note'?`<div class="kinds">${['note','idea','prompt','secret'].map(k=>`<button type="button" data-kind="${k}" aria-pressed="${(n.kind||'note')===k}">${ic(k==='note'?'note':k)}${t(k==='note'?'kNote':k)}</button>`).join('')}</div>`:''}`;
+    requestAnimationFrame(()=>autoGrow($('.ttl',w)));w.classList.toggle('k-prompt',n.kind==='prompt');w.classList.toggle('k-secret',n.kind==='secret');
+    $$('[data-kind]',w).forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();const k=b.dataset.kind==='note'?undefined:b.dataset.kind;if(k===n.kind)return;
+      if(k==='secret'){if(n.blocks.some(x=>['photo','draw','audio'].includes(x.k))){toast(t('secOnly'));return}if(!(await ensureKey()))return;n._open=true}
+      if(n.kind==='secret'&&k!=='secret'){delete n.enc;delete n._open}
+      n.kind=k;save(n,true);renderHead()}))}
 }
 function blockHTML(b){
   const del=`<button class="bx" data-del="${b.id}" aria-label="Remove">${ic('x')}</button>`;
@@ -1317,7 +1344,7 @@ function closeEditor(){if(!ED)return;const{n,w}=ED;stopPlay();
   n.blocks=n.blocks.filter(b=>!((b.k==='text'||b.k==='quote')&&!(b.v||'').trim()));n.blocks.forEach(b=>{if(b.k==='check')b.items=b.items.filter(i=>i.t.trim())});n.blocks=n.blocks.filter(b=>!(b.k==='check'&&!b.items.length));
   w.remove();ED=null;document.body.classList.remove('editing');
   if(isEmpty(n)){notes=notes.filter(x=>x!==n);dbDel(n.id).catch(()=>{});render();return}
-  save(n,true);render(n.id)}
+  save(n,true);relock(n);render(n.id)}
 function openMore(){const{n}=ED;
   const s=sheet(`${!isMedia(n)?`<p class="lab">${t('color')}</p><div class="sws">${SW.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${n.color===c}" aria-label="${c}"></button>`).join('')}</div>`:''}
     <div class="lst"><button class="lrow" data-m="pin">${ic('focus')}${n.pin?t('unpin'):t('pin')}</button><button class="lrow" data-m="share">${ic('share')}${t('share')}</button><button class="lrow red" data-m="del">${ic('trash')}${t('del')}</button></div>`);
@@ -1330,7 +1357,7 @@ function openMore(){const{n}=ED;
       setTimeout(()=>{if(!notes.includes(n))(n.blocks||[]).forEach(b=>b.b&&blobDel(b.b).catch(()=>{}))},6000)}
   })}
 /* what "copy" puts on the clipboard: the note's own words, ready to paste (a prompt, an idea, a link) */
-function copyText(n){const m=n.meta||{},L=[];
+function copyText(n){const m=n.meta||{},L=[];if(n.kind==='secret'&&!n._open)return'';
   if(n.type==='link')return n.url||'';
   if(n.type==='place')return[n.title,(n.meta||{}).addr].filter(Boolean).join(', ');
   if(isMedia(n))return[n.title,metaLine(n)].filter(Boolean).join(' — ');
@@ -1556,6 +1583,48 @@ function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join('
   if(!STANDALONE){window.open(web,'_blank','noopener');return}
   /* Google Maps app if it is there, otherwise Apple Maps; never an empty browser sheet */
   tryApp(`comgooglemaps://?q=${encodeURIComponent(q||ll)}${ll?'&center='+ll+'&zoom=16':''}`,()=>{location.href=`maps://?q=${encodeURIComponent(n.title||q)}${ll?'&ll='+ll:''}`})}
+/* ---------- secret notes: AES-GCM with a key made from a 6-digit PIN (PBKDF2); the PIN itself is never stored ---------- */
+const LK={get(){try{return JSON.parse(localStorage.getItem('nn-lock')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('nn-lock',JSON.stringify(v))}catch(e){}}};
+let KEY=null;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pin,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encJSON(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));return{iv:b64(iv),d:b64(ct)}}
+async function decJSON(key,e){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},key,ub64(e.d));return JSON.parse(new TextDecoder().decode(pt))}
+async function keyFromPin(pin,rec){const k=await deriveKey(pin,ub64(rec.salt));try{if((await decJSON(k,rec.check))!=='nonotake')return null}catch(e){return null}return k}
+function pinPad(title,sub){return new Promise(res=>{let done=false;
+  const s=sheet(`<h3 class="pnt">${esc(title)}</h3>${sub?`<p class="small pns">${esc(sub)}</p>`:''}<label class="pdots">${'<i></i>'.repeat(6)}<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN"></label><p class="pnm"></p>`,'pinb');
+  const inp=$('input',s),dots=$$('.pdots i',s);inp.focus();setTimeout(()=>inp.focus(),60);
+  s.setMsg=m=>{$('.pnm',s).textContent=m;s.querySelector('.pdots').classList.remove('shk');void s.offsetWidth;s.querySelector('.pdots').classList.add('shk')};
+  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);dots.forEach((d,i)=>d.classList.toggle('on',i<inp.value.length));
+    if(inp.value.length===6&&!done){done=true;const v=inp.value;res({pin:v,sheet:s,again:()=>{done=false;inp.value='';dots.forEach(d=>d.classList.remove('on'));inp.focus()}})}});
+  s.addEventListener('close',()=>{if(!done){done=true;res(null)}})})}
+/* the key for this visit: asks for the PIN (or sets one up the first time) */
+async function ensureKey(){if(KEY)return KEY;const rec=LK.get();
+  if(!rec){let a=await pinPad(t('pinNew'),t('pinWarn'));if(!a)return null;
+    for(;;){closeSheet(a.sheet);const b=await pinPad(t('pinAgain'));if(!b)return null;
+      if(b.pin===a.pin){const salt=crypto.getRandomValues(new Uint8Array(16)),k=await deriveKey(b.pin,salt);LK.set({salt:b64(salt),check:await encJSON(k,'nonotake')});closeSheet(b.sheet);KEY=k;return k}
+      closeSheet(b.sheet);a=await pinPad(t('pinNew'),t('pinDiff'));if(!a)return null}}
+  const p=await pinPad(t('pinEnter'));if(!p)return null;
+  for(;;){const k=await keyFromPin(p.pin,rec);if(k){closeSheet(p.sheet);KEY=k;return k}
+    p.sheet.setMsg(t('pinWrong'));const nx=await new Promise(r=>{const inp=$('input',p.sheet);p.again();const h=()=>{if(inp.value.length===6){inp.removeEventListener('input',h);r(inp.value)}};inp.addEventListener('input',h);p.sheet.addEventListener('close',()=>r(null),{once:true})});
+    if(nx===null)return null;p.pin=nx}}
+async function unlockNote(n){if(n.kind!=='secret'||n._open)return true;const k=await ensureKey();if(!k)return false;
+  try{n.blocks=n.enc?await decJSON(k,n.enc):[];n._open=true;return true}catch(e){toast(t('pinWrong'));return false}}
+/* anything written to the phone: secret notes only ever as cipher text */
+const dbPutPlain=dbPut;
+dbPut=async n=>{if(n.kind!=='secret')return dbPutPlain(n);const c={...n};delete c._open;
+  if(n._open&&KEY){n.enc=c.enc=await encJSON(KEY,n.blocks||[])}c.blocks=[];return dbPutPlain(c)};
+function relock(n){if(n.kind==='secret'&&n._open){n.blocks=[];n._open=false}}
+/* leaving the app locks everything again */
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden)return;
+  if(ED&&ED.n.kind==='secret')closeEditor();for(const n of notes)if(n._open){await dbPut(n).catch(()=>{});relock(n)}KEY=null});
+async function changePin(){const rec=LK.get();if(!rec)return;const o=await pinPad(t('pinOld'));if(!o)return;const ok=await keyFromPin(o.pin,rec);if(!ok){closeSheet(o.sheet);toast(t('pinWrong'));return}closeSheet(o.sheet);
+  const a=await pinPad(t('pinNew'),t('pinWarn'));if(!a)return;closeSheet(a.sheet);const b=await pinPad(t('pinAgain'));if(!b)return;closeSheet(b.sheet);if(a.pin!==b.pin){toast(t('pinDiff'));return}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),nk=await deriveKey(a.pin,salt);
+  for(const n of notes)if(n.kind==='secret'&&n.enc){const bl=n._open?n.blocks:await decJSON(ok,n.enc);n.enc=await encJSON(nk,bl);await dbPutPlain({...n,blocks:[],_open:undefined})}
+  LK.set({salt:b64(salt),check:await encJSON(nk,'nonotake')});KEY=nk;toast(t('pinDone'))}
 function openSearch(type){
   const s=sheet(`<h3>${t('find',{t:t(type).toLocaleLowerCase(LANG)}).replace(/^./,c=>c.toLocaleUpperCase(LANG))}</h3>
     <label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic(type)}</span></label>
@@ -1661,7 +1730,7 @@ function coverChanged(n){if(ED&&ED.n===n)renderHead();render(n.id);tint(n)}
 /* ---------- menu: language, backup ---------- */
 function openMenu(){
   const s=sheet(`<h3>nonotake</h3><p class="small">${t('about')}</p><p class="small" id="use"></p>
-    <div class="lst"><button class="lrow" data-m="backup">${ic('share')}${t('backup')}</button><button class="lrow" data-m="restore">${ic('undo')}${t('restore')}</button></div>
+    <div class="lst"><button class="lrow" data-m="backup">${ic('share')}${t('backup')}</button><button class="lrow" data-m="restore">${ic('undo')}${t('restore')}</button>${LK.get()?`<button class="lrow" data-m="pin">${ic('secret')}${t('pinChange')}</button>`:''}</div>
     <div><p class="lab" style="margin-bottom:8px">${t('bgT')}</p><div class="segs" style="margin-bottom:12px"><button data-bgs="0" aria-pressed="${!BGS.solid}">${t('fluid')}</button><button data-bgs="1" aria-pressed="${BGS.solid}">${t('solidT')}</button></div>
       <div class="sws">${['auto',...Object.keys(BGP)].map(k=>`<button class="sw" data-bgc="${k}" aria-pressed="${BGS.c===k}" aria-label="${k==='auto'?t('autoC'):k}" style="background:${k==='auto'?'conic-gradient(#c8502a,#d49a2a,#4f7a4a,#1f7a80,#1f3fb0,#7a3a6e,#c8502a)':`linear-gradient(135deg,${BGP[k][0]},${BGP[k][1]} 55%,${BGP[k][2]})`}"></button>`).join('')}</div></div>
     <div><p class="lab" style="margin-bottom:8px">${t('lang')}</p><div class="segs"><button data-l="en" aria-pressed="${LANG==='en'}">English</button><button data-l="tr" aria-pressed="${LANG==='tr'}">Türkçe</button></div></div>
@@ -1670,17 +1739,17 @@ function openMenu(){
   s.addEventListener('click',e=>{const bs=e.target.closest('[data-bgs]');if(bs){BGS.solid=bs.dataset.bgs==='1';$$('[data-bgs]',s).forEach(x=>x.setAttribute('aria-pressed',x===bs));applyBG();return}
     const bc=e.target.closest('[data-bgc]');if(bc){BGS.c=bc.dataset.bgc;$$('[data-bgc]',s).forEach(x=>x.setAttribute('aria-pressed',x===bc));applyBG();return}
     const l=e.target.closest('[data-l]');if(l){LANG=l.dataset.l;try{localStorage.setItem('nn-lang',LANG)}catch(x){}closeSheet(s);applyLang();render();return}
-    const m=e.target.closest('[data-m]');if(!m)return;closeSheet(s);if(m.dataset.m==='backup')backup();else{const f=$('#restoreIn');f.value='';f.click()}});
+    const m=e.target.closest('[data-m]');if(!m)return;closeSheet(s);if(m.dataset.m==='backup')backup();else if(m.dataset.m==='pin')changePin();else{const f=$('#restoreIn');f.value='';f.click()}});
 }
 $('#menuBtn').onclick=openMenu;
 const b2d=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function backup(){const blobs={};for(const n of notes)for(const b of n.blocks||[])if(b.b&&!blobs[b.b]){const bl=await blobGet(b.b).catch(()=>null);if(bl)blobs[b.b]=await b2d(bl)}
-  const data=JSON.stringify({app:'nonotake',v:1,at:new Date().toISOString(),notes,blobs});
+  const data=JSON.stringify({app:'nonotake',v:1,at:new Date().toISOString(),notes:notes.map(n=>n.kind==='secret'?{...n,blocks:[],_open:undefined}:n),blobs,lock:LK.get()});
   const name=`nonotake-backup-${new Date().toISOString().slice(0,10)}.json`,file=new File([data],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Nonotake backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());if(j.app!=='nonotake'||!Array.isArray(j.notes))throw 0;
+  try{const j=JSON.parse(await f.text());if(j.app!=='nonotake'||!Array.isArray(j.notes))throw 0;if(j.lock&&!LK.get())LK.set(j.lock);
     for(const[k,d]of Object.entries(j.blobs||{})){const bl=await(await fetch(d)).blob();await blobPut(k,bl)}
     let c=0;for(const n of j.notes){if(!n||!n.id)continue;n.blocks=Array.isArray(n.blocks)?n.blocks:[];const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;else notes.push(n);await dbPut(n);c++}
     render();toast(t('restored',{n:c}))}catch(err){toast(t('badFile'))}});
