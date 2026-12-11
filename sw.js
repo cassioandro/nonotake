@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v72';
+const V = 'nonotake-v73';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
@@ -76,4 +76,19 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Everything else (searching) goes straight to the network.
+});
+
+// Reminder notifications from the push worker (push/worker.js).
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'nonotake', { body: d.body || '', tag: d.id || 'nn', data: { id: d.id || '' }, icon: 'icon-192.png', badge: 'icon-192.png' }));
+});
+// Tapping it opens the app on that note.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const id = (e.notification.data || {}).id || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if (id && id !== 'test') c.postMessage({ open: id }); return c.focus(); }
+    return self.clients.openWindow(new URL(id && id !== 'test' ? './?n=' + encodeURIComponent(id) : './', self.registration.scope).href);
+  }));
 });
