@@ -675,7 +675,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.26.0';
+const VERSION='1.26.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1145,7 +1145,8 @@ function tileHTML(n){
   const labK=rs&&sz!=='s'?'bell':null;
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
   /* notes with links: the text and every link take turns in one quick rotation */
-  if(NL.length&&!photo){const i0=rotAt(n.id+'t',NL.length+1);
+  if(NL.length&&!photo){const st0=ROT.get(n.id+'t'),i0=st0?st0.i%(NL.length+1):STILL&&NL.some(u=>(n.lp||{})[u])?1+Math.max(0,NL.findIndex(u=>(n.lp||{})[u])):0;
+    /* still mode opens on the first link card, not the text (motion mode turns to it on its own) */
     return wrap('',`<div class="lpt all"><div class="lps rot" ${rotSty(n,'t')}><div class="s${i0===0?' on':''}">${body}</div>${lpSlides(n,NL,false,sz!=='s',i0-1)}</div></div>${lab(labK||kind,labTxt)}`)}
   const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
   if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
