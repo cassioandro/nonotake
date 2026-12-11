@@ -68,28 +68,34 @@ function cors(req) {
 }
 const json = (req, x, s = 200) => new Response(JSON.stringify(x), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req) } });
 
-// Cron runs once a minute (a few seconds after :00). To land on the exact second, each run takes every
-// reminder due before the next run, removes it from the store at once (so nothing goes twice), then waits
-// for its moment with a timer (waiting costs no CPU) and sends it.
+// Cron runs once a minute (a few seconds after :00). To land on the exact second, each run claims every
+// reminder due before the next run, waits for its moment with a timer (waiting costs no CPU) and sends it.
+// A claimed reminder stays stored until it is sent: if a run is cut short, the next run sends it.
 async function due(env) {
   const all = await load(env), now = Date.now(), until = now + 62000, jobs = [];
-  for (const [dev, d] of Object.entries(all)) {
-    const go = (d.rems || []).filter(r => r.at <= until);
-    if (!go.length) continue;
-    d.rems = d.rems.filter(r => r.at > until);
-    d.sent = d.sent || {}; for (const r of go) d.sent[r.id + '@' + r.at] = now; // remembered, so a sync can't bring it back
-    for (const r of go) if (now - r.at < 864e5) jobs.push({ dev, sub: d.sub, r }); // more than a day late: dropped quietly
+  for (const [dev, d] of Object.entries(all)) for (const r of d.rems || []) {
+    if (r.at > until || (r.claim && now - r.claim < 90000)) continue;
+    r.claim = now;
+    jobs.push({ dev, sub: d.sub, r: { ...r }, late: now - r.at > 864e5 });
   }
   if (!jobs.length) return;
   await store(env, all);
-  const v = await vapid(env), gone = new Set();
-  await Promise.all(jobs.map(async ({ dev, sub, r }) => {
-    const wait = r.at - Date.now();
-    if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
-    const st = await send(env, v, sub, { id: r.id, title: r.title, body: r.body }).catch(() => 0);
-    if (st === 404 || st === 410) gone.add(dev);
+  const v = await vapid(env), done = [], gone = new Set();
+  await Promise.all(jobs.map(async j => {
+    if (!j.late) {
+      const wait = j.r.at - Date.now();
+      if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+      const st = await send(env, v, j.sub, { id: j.r.id, title: j.r.title, body: j.r.body }).catch(() => 0);
+      if (st === 404 || st === 410) { gone.add(j.dev); return; }
+      if (!(st >= 200 && st < 300) && st !== 400 && st !== 413) return; // try again on the next run
+    }
+    done.push(j); // a reminder more than a day late is dropped quietly
   }));
-  if (gone.size) { const now2 = await load(env); for (const d of gone) delete now2[d]; await store(env, now2); }
+  const fresh = await load(env), t = Date.now();
+  for (const j of done) { const d = fresh[j.dev]; if (!d) continue; const k = j.r.id + '@' + j.r.at;
+    d.rems = (d.rems || []).filter(r => r.id + '@' + r.at !== k); (d.sent = d.sent || {})[k] = t; }
+  for (const dev of gone) delete fresh[dev];
+  await store(env, fresh);
 }
 
 export default {
@@ -108,12 +114,14 @@ export default {
         .map(r => ({ id: String(r.id).slice(0, 40), at: +r.at, title: String(r.title || '').slice(0, 120), body: String(r.body || '').slice(0, 200) }));
       const all = await load(env), sent = {}, old = (all[dev] && all[dev].sent) || {}, now = Date.now();
       for (const [k, t] of Object.entries(old)) if (now - t < 2 * 864e5) sent[k] = t;
-      const left = rems.filter(r => !sent[r.id + '@' + r.at]);
+      const claims = {}; for (const r of (all[dev] && all[dev].rems) || []) if (r.claim) claims[r.id + '@' + r.at] = r.claim;
+      const left = rems.filter(r => !sent[r.id + '@' + r.at]).map(r => claims[r.id + '@' + r.at] ? { ...r, claim: claims[r.id + '@' + r.at] } : r);
       if (left.length || Object.keys(sent).length) all[dev] = { sub, rems: left, sent }; else delete all[dev];
       await store(env, all);
       return json(req, { ok: true, n: rems.length });
     }
     return new Response('nonotake push', { headers: cors(req) });
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(due(env)); },
+  // awaited here, not in waitUntil: waitUntil work is cut off 30 s after the event, the cron handler itself may run for minutes
+  async scheduled(ev, env, ctx) { await due(env); },
 };
