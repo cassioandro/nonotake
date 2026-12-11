@@ -68,21 +68,28 @@ function cors(req) {
 }
 const json = (req, x, s = 200) => new Response(JSON.stringify(x), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req) } });
 
+// Cron runs once a minute (a few seconds after :00). To land on the exact second, each run takes every
+// reminder due before the next run, removes it from the store at once (so nothing goes twice), then waits
+// for its moment with a timer (waiting costs no CPU) and sends it.
 async function due(env) {
-  const all = await load(env), now = Date.now(); let changed = false, v = null;
+  const all = await load(env), now = Date.now(), until = now + 62000, jobs = [];
   for (const [dev, d] of Object.entries(all)) {
-    const go = (d.rems || []).filter(r => r.at <= now + 20000);
+    const go = (d.rems || []).filter(r => r.at <= until);
     if (!go.length) continue;
-    v = v || await vapid(env);
-    for (const r of go) {
-      // a reminder more than a day late is dropped quietly
-      const st = now - r.at < 864e5 ? await send(env, v, d.sub, { id: r.id, title: r.title, body: r.body }).catch(() => 0) : 200;
-      if (st === 404 || st === 410) { delete all[dev]; break; }
-      if (st >= 200 && st < 300 || st === 400 || st === 413) d.rems = d.rems.filter(x => x !== r);
-    }
-    changed = true;
+    d.rems = d.rems.filter(r => r.at > until);
+    d.sent = d.sent || {}; for (const r of go) d.sent[r.id + '@' + r.at] = now; // remembered, so a sync can't bring it back
+    for (const r of go) if (now - r.at < 864e5) jobs.push({ dev, sub: d.sub, r }); // more than a day late: dropped quietly
   }
-  if (changed) await store(env, all);
+  if (!jobs.length) return;
+  await store(env, all);
+  const v = await vapid(env), gone = new Set();
+  await Promise.all(jobs.map(async ({ dev, sub, r }) => {
+    const wait = r.at - Date.now();
+    if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+    const st = await send(env, v, sub, { id: r.id, title: r.title, body: r.body }).catch(() => 0);
+    if (st === 404 || st === 410) gone.add(dev);
+  }));
+  if (gone.size) { const now2 = await load(env); for (const d of gone) delete now2[d]; await store(env, now2); }
 }
 
 export default {
@@ -99,8 +106,10 @@ export default {
       if (url.pathname === '/test') { const st = await send(env, await vapid(env), sub, { id: 'test', title: 'nonotake', body: String(x.body || '').slice(0, 120) || '🔔' }).catch(e => 0); return json(req, { ok: st >= 200 && st < 300, status: st }); }
       const rems = (Array.isArray(x.rems) ? x.rems : []).slice(0, 300).filter(r => r && r.id && +r.at > 0)
         .map(r => ({ id: String(r.id).slice(0, 40), at: +r.at, title: String(r.title || '').slice(0, 120), body: String(r.body || '').slice(0, 200) }));
-      const all = await load(env);
-      if (rems.length) all[dev] = { sub, rems }; else delete all[dev];
+      const all = await load(env), sent = {}, old = (all[dev] && all[dev].sent) || {}, now = Date.now();
+      for (const [k, t] of Object.entries(old)) if (now - t < 2 * 864e5) sent[k] = t;
+      const left = rems.filter(r => !sent[r.id + '@' + r.at]);
+      if (left.length || Object.keys(sent).length) all[dev] = { sub, rems: left, sent }; else delete all[dev];
       await store(env, all);
       return json(req, { ok: true, n: rems.length });
     }
