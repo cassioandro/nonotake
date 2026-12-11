@@ -675,7 +675,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.25.4';
+const VERSION='1.26.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -996,7 +996,7 @@ setInterval(()=>{if(document.hidden||STILL)return;const now=Date.now();
     el.querySelectorAll('.lpd i').forEach((d,j)=>d.classList.toggle('on',j===i));st.i=i;st.next=now+move+show}},100);
 function cardHTML(n,i){
   if(n.type==='set'){const L=(n.items||[]).length,i0=rotAt(n.id+'c',L);
-    return`<div class="card md sett" data-i="${i}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lps${L>1?' rot':''}" data-k="${n.id}c">${setSlides(n,false,i0)}</div><div class="stop"><span class="chip">${ic(n.base)}${esc(n.title)} · ${L}${n.pin?ic('focus','i pinm'):''}</span>${L>1?`<div class="lpd">${(n.items||[]).map((_,k)=>`<i class="${k===i0?'on':''}"></i>`).join('')}</div>`:''}</div></div>`}
+    return`<div class="card md sett" data-i="${i}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lps${L>1?' rot':''}" data-k="${n.id}c">${setSlides(n,false,i0)}</div><div class="stop"><span class="chip">${ic(n.base)}${esc(setName(n))} · ${L}${n.pin?ic('focus','i pinm'):''}</span>${L>1?`<div class="lpd">${(n.items||[]).map((_,k)=>`<i class="${k===i0?'on':''}"></i>`).join('')}</div>`:''}</div></div>`}
   if(n.kind==='secret'){const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
     return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<p class="secm">${t('locked')}</p></div><span class="kbad secret">${ic('secret')}</span></div>`}
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
@@ -1100,7 +1100,7 @@ const sizeOf=n=>sizesFor(n).includes(n.ts)?n.ts:defSize(n);
 function tileList(){return[...vis].sort((a,b)=>(a.tp||0)-(b.tp||0))}
 function sizeTiles(){const tv=$('#tv'),W=Math.min(tv.clientWidth||innerWidth,620)-28,gap=8,c=Math.floor((W-gap*3)/4);const R=document.documentElement.style;R.setProperty('--cell',c+'px');R.setProperty('--gap',gap+'px');R.setProperty('--row',((c*1.5-gap*2)/3)+'px')}
 function tileHTML(n){
-  if(n.type==='set'){const sz=sizeOf(n),L=(n.items||[]).length;return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lpt all"><div class="lps${L>1?' rot':''}" data-k="${n.id}t">${setSlides(n,true,rotAt(n.id+'t',L))}</div></div><div class="lb">${ic(n.base)}<span>${esc(n.title)}</span></div></div>`}
+  if(n.type==='set'){const sz=sizeOf(n),L=(n.items||[]).length;return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lpt all"><div class="lps${L>1?' rot':''}" data-k="${n.id}t">${setSlides(n,true,rotAt(n.id+'t',L))}</div></div><div class="lb">${ic(n.base)}<span>${esc(setName(n))}</span></div></div>`}
   if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="tc">${n.title&&sz!=='s'&&sz!=='q1'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="lb">${ic('secret')}<span>${esc(sz==='s'||sz==='q1'?(n.title||t('secret')):t('secret'))}</span></div><span class="tkb secret">${ic('secret')}</span></div>`}
   const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id),bl=n.blocks||[],sel=TE.on&&TE.sel===n.id?' sel':'';
   const KB=n.kind==='idea'||n.kind==='prompt'?`<span class="tkb ${n.kind}">${ic(n.kind)}</span>`:'';
@@ -2002,7 +2002,9 @@ function clearable(inp){const x=document.createElement('button');x.type='button'
   x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';inp.dispatchEvent(new Event('input'));inp.focus()});
   inp.addEventListener('focus',()=>{if(inp.value)setTimeout(()=>{try{inp.setSelectionRange(0,inp.value.length)}catch(e){inp.select()}},0)});sync()}
 const itemOf=(r,type)=>({type:r.kind||(type==='music'?'track':type),title:r.title,meta:{doc:r.doc?1:0,tvm:r.tvm||null,preview:r.preview||'',creator:r.creator||'',year:r.year||null,cover:r.cover||'',summary:r.summary||'',genre:r.genre||'',extra:r.extra||'',url:r.url||''}});
-function setTitle(n){const it=n.items||[];return it.length?(it[0].title||'')+(it.length>1?` +${it.length-1}`:''):t(n.base)}
+function setTitle(n){return''}
+/* a set you didn't name shows what it is (Series, Movie...), not a made-up title */
+const setName=n=>n.title&&n.title.trim()&&!n.autoT?n.title:t(n.base);
 function openSearch(type,opt={}){const into=opt.into||null;
   const s=sheet(`<h3>${t('find',{t:t(type).toLocaleLowerCase(LANG)}).replace(/^./,c=>c.toLocaleUpperCase(LANG))}</h3>
     <label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic(type)}</span></label>
@@ -2031,7 +2033,7 @@ function openSearch(type,opt={}){const into=opt.into||null;
   $('.setgo',s).addEventListener('click',()=>{const list=[...picked.values()];if(!list.length)return;closeSheet(s);
     if(into){list.forEach(r=>into.items.push(itemOf(r,type)));if(into.autoT)into.title=setTitle(into);save(into,true);if(ED&&ED.n===into)renderHead();return}
     if(list.length===1){one(list[0]);return}
-    const n=newNote('set',{base:type,items:list.map(r=>itemOf(r,type)),autoT:true});n.title=setTitle(n);n.color=hue(n.title);addNote(n);toast(`${t(PLURAL[type]||type)} · ${list.length}`)});
+    const n=newNote('set',{base:type,items:list.map(r=>itemOf(r,type)),autoT:true});n.title='';n.color=hue((list[0]||{}).title||type);addNote(n);toast(`${t(PLURAL[type]||type)} · ${list.length}`)});
   draw();syncBar();
 }
 /* one card holding several films, series, songs…: their covers take turns */
@@ -2171,6 +2173,7 @@ if(BGS.solid)$('.bg').classList.add('solid');
 splash();
 (async()=>{applyLang();
   try{DB=await idb();notes=(await dbAll()).filter(n=>n&&n.id).map(n=>({...n,blocks:Array.isArray(n.blocks)?n.blocks:[],title:n.title||''}))}catch(e){notes=[]}
+  notes.filter(n=>n.type==='set'&&n.autoT&&n.title).forEach(n=>{n.title='';dbPut(n).catch(()=>{})});
   notes.filter(n=>n.type==='doc').forEach(n=>{n.meta=n.meta||{};n.meta.doc=1;n.type=n.meta.tvm?'series':'movie';dbPut(n).catch(()=>{})});
   notes.filter(n=>n.type==='quote').forEach(n=>{n.type='note';n.blocks=[blk('quote',{v:n.q||'',by:[n.by,n.src].filter(Boolean).join(', ')}),...n.blocks];delete n.q;delete n.by;delete n.src;dbPut(n).catch(()=>{})});
   notes.filter(n=>n.deleted&&Date.now()-n.deleted>30*864e5).forEach(n=>{notes=notes.filter(x=>x!==n);dbDel(n.id).catch(()=>{});(n.blocks||[]).forEach(b=>b.b&&blobDel(b.b).catch(()=>{}))});
