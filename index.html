@@ -669,7 +669,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.24.0';
+const VERSION='1.25.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1834,7 +1834,7 @@ function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join('
 const REM_R=300;
 /* push: a tiny Cloudflare Worker (push/worker.js) keeps this phone's subscription and the coming timed reminders,
    and sends each one when its minute comes, so the alert arrives with the app closed. Only for the home-screen app. */
-const PUSH='';
+const PUSH='https://nonotake-push.dawn-dream-5842.workers.dev';
 const canPush=()=>!!PUSH&&STANDALONE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const pushOn=()=>canPush()&&Notification.permission==='granted';
 const devId=()=>{let d=null;try{d=localStorage.getItem('nn-dev')}catch(e){}if(!d){d=uid()+uid();try{localStorage.setItem('nn-dev',d)}catch(e){}}return d};
