@@ -675,7 +675,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.25.1';
+const VERSION='1.25.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1828,11 +1828,13 @@ function mapHTML(n,big=true){const m=n.meta||{};
   const z=17,TS=128,R=big?2:1,N=2**z,x=(m.lon+180)/360*N,lr=m.lat*Math.PI/180,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*N,tx=Math.floor(x),ty=Math.floor(y);
   let im='';for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++)im+=`<img src="https://tile.openstreetmap.org/${z}/${tx+dx}/${ty+dy}.png" alt="" style="left:${(dx+R)*TS}px;top:${(dy+R)*TS}px" onerror="this.style.visibility='hidden'">`;
   return`<div class="map"><div class="mg"><div class="mt" style="width:${(2*R+1)*TS}px;height:${(2*R+1)*TS}px;transform:translate(${-Math.round((R+x-tx)*TS)}px,${-Math.round((R+y-ty)*TS)}px)">${im}</div></div><button class="gpin" data-map="1" type="button" aria-label="${t('openMaps')}"><span></span></button><span class="mapc">© OpenStreetMap</span></div>`}
-function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join(', '),ll=m.lat!=null?`${m.lat},${m.lon}`:'';
-  const web=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q||ll)}`;
+function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join(', '),ll=m.lat!=null?`${(+m.lat).toFixed(6)},${(+m.lon).toFixed(6)}`:'';
+  /* with a pin, open the exact spot (coordinates), never a text search that can land somewhere else */
+  const web=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll||q)}`;
   if(!STANDALONE){window.open(web,'_blank','noopener');return}
-  /* Google Maps app if it is there, otherwise Apple Maps; never an empty browser sheet */
-  tryApp(`comgooglemaps://?q=${encodeURIComponent(q||ll)}${ll?'&center='+ll+'&zoom=16':''}`,()=>{location.href=`maps://?q=${encodeURIComponent(n.title||q)}${ll?'&ll='+ll:''}`})}
+  /* Google Maps app if it is there, otherwise Apple Maps (q with ll is only the pin's label there); never an empty browser sheet */
+  tryApp(ll?`comgooglemaps://?q=${ll}&center=${ll}&zoom=17`:`comgooglemaps://?q=${encodeURIComponent(q)}`,
+    ()=>{location.href=ll?`maps://?ll=${ll}&q=${encodeURIComponent(n.title||ll)}`:`maps://?q=${encodeURIComponent(n.title||q)}`})}
 /* ---------- reminders: a note can wake up at a time, or when you are near a place ----------
    No server: the check runs whenever the app is open (on start, on return, every 20 s).
    A woken note stays highlighted at the top until you open it. For a real alert while the app
