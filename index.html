@@ -675,7 +675,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.26.1';
+const VERSION='1.26.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -998,7 +998,7 @@ function cardHTML(n,i){
   if(n.type==='set'){const L=(n.items||[]).length,i0=rotAt(n.id+'c',L);
     return`<div class="card md sett" data-i="${i}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lps${L>1?' rot':''}" data-k="${n.id}c">${setSlides(n,false,i0)}</div><div class="stop"><span class="chip">${ic(n.base)}${esc(setName(n))} · ${L}${n.pin?ic('focus','i pinm'):''}</span>${L>1?`<div class="lpd">${(n.items||[]).map((_,k)=>`<i class="${k===i0?'on':''}"></i>`).join('')}</div>`:''}</div></div>`}
   if(n.kind==='secret'){const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
-    return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<p class="secm">${t('locked')}</p></div><span class="kbad secret">${ic('secret')}</span></div>`}
+    return`<div class="card nt scr" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('secret')}${t('secret')} · ${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:''}<p class="secm">${t('locked')}</p></div></div>`}
   {const q=quoteOnly(n);if(q){const L=q.v.length,qs=L<70?32:L<140?27:L<240?23:20;
     return`<div class="card nt qt" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="in"><span class="chip">${ic('quote')}${n.title?esc(n.title):t('quote')}${n.pin?ic('focus','i pinm'):''}</span><div class="qm">“</div><blockquote style="--qs:${qs}px">${esc(q.v)}</blockquote>${q.by?`<p class="qby"><b>— ${esc(q.by)}</b></p>`:''}</div></div>`}}
   if(n.type==='place'){const m=n.meta||{};
@@ -1036,7 +1036,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'||n.kind==='prompt'?`<span class="kbad ${n.kind}" title="${t(n.kind)}">${ic(n.kind)}</span>`:''}<div class="ctop">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${remShort(n)?`${ic('bell')}${esc(remShort(n))}`:`${ic(n.kind||kind)}${n.kind?t(n.kind):''}`}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}"><div class="ctop">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${remShort(n)?`${ic('bell')}${esc(remShort(n))}`:`${ic(n.kind||kind)}${n.kind?t(n.kind):''}`}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -1101,9 +1101,9 @@ function tileList(){return[...vis].sort((a,b)=>(a.tp||0)-(b.tp||0))}
 function sizeTiles(){const tv=$('#tv'),W=Math.min(tv.clientWidth||innerWidth,620)-28,gap=8,c=Math.floor((W-gap*3)/4);const R=document.documentElement.style;R.setProperty('--cell',c+'px');R.setProperty('--gap',gap+'px');R.setProperty('--row',((c*1.5-gap*2)/3)+'px')}
 function tileHTML(n){
   if(n.type==='set'){const sz=sizeOf(n),L=(n.items||[]).length;return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${okCol(n.color)?n.color:'#1c1c1c'}"><div class="lpt all"><div class="lps${L>1?' rot':''}" data-k="${n.id}t">${setSlides(n,true,rotAt(n.id+'t',L))}</div></div><div class="lb">${ic(n.base)}<span>${esc(setName(n))}</span></div></div>`}
-  if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="tc">${n.title&&sz!=='s'&&sz!=='q1'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="lb">${ic('secret')}<span>${esc(sz==='s'||sz==='q1'?(n.title||t('secret')):t('secret'))}</span></div><span class="tkb secret">${ic('secret')}</span></div>`}
+  if(n.kind==='secret'){const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id);return`<div class="tl ${sz}${TE.on&&TE.sel===n.id?' sel':''}" data-id="${n.id}" style="--tc:${col}"><div class="tc">${n.title&&sz!=='s'&&sz!=='q1'?`<h4>${esc(n.title)}</h4>`:''}</div><div class="lb">${ic('secret')}<span>${esc(sz==='s'||sz==='q1'?(n.title||t('secret')):t('secret'))}</span></div></div>`}
   const sz=sizeOf(n),col=okCol(n.color)?n.color:hue(n.title||n.id),bl=n.blocks||[],sel=TE.on&&TE.sel===n.id?' sel':'';
-  const KB=n.kind==='idea'||n.kind==='prompt'?`<span class="tkb ${n.kind}">${ic(n.kind)}</span>`:'';
+  const KB='';
   const wrap=(cls,inner)=>`<div class="tl ${sz}${cls}${sel}" data-id="${n.id}" style="--tc:${col}">${inner}${KB}</div>`;
   const lab=(k,txt)=>`<div class="lb">${ic(k)}<span>${esc(txt)}</span></div>`;
   if(isMusic(n)&&n.type!=='link'){const m=n.meta||{},art=hasCover(m)?fitHTML(m):`<div class="tgen">${esc(n.title)}</div>`;
@@ -1139,10 +1139,12 @@ function tileHTML(n){
   const photo=bl.find(b=>b.k==='photo');
   const aud=bl.find(b=>b.k==='audio');
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
-  const body=sz==='s'?`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
+  const body=sz==='s'?`<div class="tc"><div class="big">${ic(n.kind==='idea'||n.kind==='prompt'?n.kind:kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
     :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txtH&&(!list||sz!=='w')?`<p${n.kind==='prompt'?' class="mono"':''}>${txtH}</p>`:''}${list}</div>`;
-  const rs=remShort(n),labTxt=sz==='s'?(n.title||txt||t(kind)):rs?rs:items.length?(items.length-done?t('left',{n:items.length-done}):t('allDone')):'';
-  const labK=rs&&sz!=='s'?'bell':null;
+  const rs=remShort(n);let labTxt=sz==='s'?(n.title||txt||t(kind)):rs?rs:items.length?(items.length-done?t('left',{n:items.length-done}):t('allDone')):'';
+  const KN=n.kind==='idea'||n.kind==='prompt';
+  const labK=rs&&sz!=='s'?'bell':KN?n.kind:null;
+  if(KN&&!(rs&&sz!=='s'))labTxt=sz==='s'?t(n.kind):[t(n.kind),labTxt].filter(Boolean).join(' · ');
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
   /* notes with links: the text and every link take turns in one quick rotation */
   if(NL.length&&!photo){const st0=ROT.get(n.id+'t'),i0=st0?st0.i%(NL.length+1):STILL&&NL.some(u=>(n.lp||{})[u])?1+Math.max(0,NL.findIndex(u=>(n.lp||{})[u])):0;
@@ -1150,7 +1152,7 @@ function tileHTML(n){
     return wrap('',`<div class="lpt all"><div class="lps rot" ${rotSty(n,'t')}><div class="s${i0===0?' on':''}">${body}</div>${lpSlides(n,NL,false,sz!=='s',i0-1)}</div></div>${lab(labK||kind,labTxt)}`)}
   const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
   if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${body}</div>${second}</div>${lab(photo||NL.length?kind:'voice',labTxt)}`)}
+    return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${body}</div>${second}</div>${lab(labK||(photo||NL.length?kind:'voice'),labTxt)}`)}
   return wrap('',body+lab(labK||n.kind||kind,labTxt));
 }
 /* shorten text until it fits the tile, so no line is ever cut in half */
