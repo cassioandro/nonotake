@@ -613,9 +613,11 @@ body.splash .app{opacity:0}
 .rmo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .rmc{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.09);font-size:14px}.rmc .i{width:15px;height:15px}
 .rmc.busy{opacity:.5}
+.rmc[aria-pressed="true"]{background:#fff;color:#111}
 .rmb #rmF{margin-top:10px}.rmb #rmF .res{max-height:34vh}
 .rmh{margin:14px 0 2px;line-height:1.45;font-size:12.5px}
 .rmcal{width:100%;margin:4px 0 10px}
+.rmn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 6px}.rmn p{display:flex;align-items:center;gap:7px}.rmn .i{width:14px;height:14px}.rmn+.two{margin-top:14px}
 </style>
 </head>
 <body class="splash">
@@ -667,7 +669,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.23.1';
+const VERSION='1.24.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -730,7 +732,7 @@ const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${
 
 /* ---------- language ---------- */
 const TX={
-en:{remind:'Remind me',remT:'Reminder',remAt:'When',remPlace:'Where',remThis:'This place',remHere:'Where I am',remHereN:'Here',remFind:'Find a place',remHint:'The note lights up at the top when its time comes or when you are within 300 m. Place reminders are checked while the app is open; for an alert with the app closed, add it to Calendar.',remCal:'Add to Calendar (alert)',remOff:'Remove',remSave:'Save',remPickT:'Pick a time',remNoP:'No place',remClear:'Clear',remNoGeo:'Location is off for nonotake',remEmpty:'Pick a time or a place',remSet:'Reminder set',remDue:'Now',remNear:'Nearby',remOne:'A reminder is due',remMany:'{n} reminders are due',search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
+en:{today:'Today',tomorrow:'Tomorrow',allDay:'All day',remHintP:'At its time you get a notification and the note lights up at the top. Place reminders are checked while the app is open (300 m); a time + place reminder waits for the place.',remNeedHome:'Notifications work in the app opened from the Home Screen.',remDenied:'Notifications are off: Settings › Notifications › nonotake.',remPushOn:'Notifications on',remTest:'Test',remTestB:'Notifications work',remPushErr:'Could not reach the notification server',remind:'Remind me',remT:'Reminder',remAt:'When',remPlace:'Where',remThis:'This place',remHere:'Where I am',remHereN:'Here',remFind:'Find a place',remHint:'The note lights up at the top when its time comes or when you are within 300 m. Place reminders are checked while the app is open; for an alert with the app closed, add it to Calendar.',remCal:'Add to Calendar (alert)',remOff:'Remove',remSave:'Save',remPickT:'Pick a time',remNoP:'No place',remClear:'Clear',remNoGeo:'Location is off for nonotake',remEmpty:'Pick a time or a place',remSet:'Reminder set',remDue:'Now',remNear:'Nearby',remOne:'A reminder is due',remMany:'{n} reminders are due',search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
  newT:'New',capture:'Capture',save2:'Save to remember',note:'Note',list:'Checklist',photo:'Photo',draw:'Drawing',voice:'Voice',
  book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Music',track:'Music',music:'Music',song:'Song',albumW:'Album',docW:'Documentary',spotify:'Find on Spotify',
  books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Music',tracks2:'Music',
@@ -743,7 +745,7 @@ en:{remind:'Remind me',remT:'Reminder',remAt:'When',remPlace:'Where',remThis:'Th
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
  place:'Place',places:'Places',trashT:'Deleted',trashN:'In Deleted · removed for good after 30 days',restore2:'Restore',delForever:'Delete forever',delFQ:'Delete this note for good? This cannot be undone.',restored2:'Note restored',movedDel:'Moved to Deleted',left:'{n} left',allDone:'All done',motOn:'Motion on',motOff:'Motion off · swipe to browse',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',pickMap:'Pick on the map',pickT:'Pick on the map',pickH:'Move the map so the pin sits on the place',pickAdd:'Add this place',pickName:'Name of the place',pickLook:'Finding the address…',myLoc:'My location',noGeo:'Location is not available',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
-tr:{remind:'Hatırlat',remT:'Hatırlatıcı',remAt:'Ne zaman',remPlace:'Nerede',remThis:'Bu yer',remHere:'Şu an buradayım',remHereN:'Burası',remFind:'Yer ara',remHint:'Zamanı gelince ya da 300 m yakına gelince not en üstte parlar. Yer hatırlatıcısı app açıkken kontrol edilir; app kapalıyken uyarı için Takvime ekle.',remCal:'Takvime ekle (uyarı)',remOff:'Kaldır',remSave:'Kaydet',remPickT:'Zaman seç',remNoP:'Yer yok',remClear:'Temizle',remNoGeo:'nonotake için konum kapalı',remEmpty:'Bir zaman ya da yer seç',remSet:'Hatırlatıcı kuruldu',remDue:'Şimdi',remNear:'Yakındasın',remOne:'Bir hatırlatıcının zamanı geldi',remMany:'{n} hatırlatıcının zamanı geldi',search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
+tr:{today:'Bugün',tomorrow:'Yarın',allDay:'Tüm gün',remHintP:'Zamanı gelince bildirim gelir ve not en üstte parlar. Yer hatırlatıcısı app açıkken kontrol edilir (300 m); zaman + yer seçersen yeri bekler.',remNeedHome:'Bildirimler ana ekrandan açılan uygulamada çalışır.',remDenied:'Bildirimler kapalı: Ayarlar › Bildirimler › nonotake.',remPushOn:'Bildirimler açık',remTest:'Dene',remTestB:'Bildirimler çalışıyor',remPushErr:'Bildirim sunucusuna ulaşılamadı',remind:'Hatırlat',remT:'Hatırlatıcı',remAt:'Ne zaman',remPlace:'Nerede',remThis:'Bu yer',remHere:'Şu an buradayım',remHereN:'Burası',remFind:'Yer ara',remHint:'Zamanı gelince ya da 300 m yakına gelince not en üstte parlar. Yer hatırlatıcısı app açıkken kontrol edilir; app kapalıyken uyarı için Takvime ekle.',remCal:'Takvime ekle (uyarı)',remOff:'Kaldır',remSave:'Kaydet',remPickT:'Zaman seç',remNoP:'Yer yok',remClear:'Temizle',remNoGeo:'nonotake için konum kapalı',remEmpty:'Bir zaman ya da yer seç',remSet:'Hatırlatıcı kuruldu',remDue:'Şimdi',remNear:'Yakındasın',remOne:'Bir hatırlatıcının zamanı geldi',remMany:'{n} hatırlatıcının zamanı geldi',search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
  books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Müzik',tracks2:'Müzik',
@@ -1028,7 +1030,7 @@ function cardHTML(n,i){
   flushImgs();
   const d=new Date(n.created||Date.now()).toLocaleDateString(LANG,{day:'numeric',month:'short'});
   const kind=hasList(n)&&!(n.blocks||[]).some(b=>b.k==='text'&&b.v.trim())?'list':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='photo')?'photo':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='draw')?'draw':(n.blocks||[]).length&&n.blocks.every(b=>b.k==='audio')?'voice':'note';
-  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'||n.kind==='prompt'?`<span class="kbad ${n.kind}" title="${t(n.kind)}">${ic(n.kind)}</span>`:''}<div class="ctop">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${ic(n.kind||kind)}${n.kind?t(n.kind)+' · ':''}${d}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
+  return`<div class="card nt${n.kind?' k-'+n.kind:''}" data-i="${i}" style="--tc:${okCol(n.color)?n.color:hue(n.id)}">${n.kind==='idea'||n.kind==='prompt'?`<span class="kbad ${n.kind}" title="${t(n.kind)}">${ic(n.kind)}</span>`:''}<div class="ctop">${copyText(n)?`<button class="cpy${n.kind==='prompt'?' wide':''}" data-copy="1" type="button" aria-label="Copy">${ic('copy')}${n.kind==='prompt'?`<span>${t('copyP')}</span>`:''}</button>`:''}</div><div class="in"><span class="chip">${remShort(n)?`${ic('bell')}${esc(remShort(n))}`:`${ic(n.kind||kind)}${n.kind?t(n.kind):''}`}${n.pin?ic('focus','i pinm'):''}</span>${n.title?`<h2>${esc(n.title)}</h2>`:body||noteLinks(n).length?'<div style="height:12px"></div>':`<h2 class="ph">${t('untitled')}</h2>`}${lpHTML(n)}${body}</div></div>`;
 }
 function sizeCards(){const h=track.clientHeight-22;const cw=Math.round(Math.min(innerWidth*.8,380,h/1.5));const R=document.documentElement.style;R.setProperty('--cw',cw+'px');R.setProperty('--ch',Math.round(cw*1.5)+'px')}
 function render(focus){
@@ -1133,15 +1135,16 @@ function tileHTML(n){
   const list=items.length?`<div class="tli">${items.map(x=>`<div class="${x.d?'d':''}"><i></i><span>${esc(x.t)}</span></div>`).join('')}</div>`:'';
   const body=sz==='s'?`<div class="tc"><div class="big">${ic(kind)}</div>${items.length?`<div class="cnt2">${items.length-done}</div>`:''}</div>`
     :`<div class="tc">${n.title?`<h4>${esc(n.title)}</h4>`:''}${txtH&&(!list||sz!=='w')?`<p${n.kind==='prompt'?' class="mono"':''}>${txtH}</p>`:''}${list}</div>`;
-  const labTxt=sz==='s'?(n.title||txt||t(kind)):items.length?(items.length-done?t('left',{n:items.length-done}):t('allDone')):new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'short'});
+  const rs=remShort(n),labTxt=sz==='s'?(n.title||txt||t(kind)):rs?rs:items.length?(items.length-done?t('left',{n:items.length-done}):t('allDone')):'';
+  const labK=rs&&sz!=='s'?'bell':null;
   /* notes with a photo or a recording slide between the text and the picture / waveform, in every size */
   /* notes with links: the text and every link take turns in one quick rotation */
   if(NL.length&&!photo){const i0=rotAt(n.id+'t',NL.length+1);
-    return wrap('',`<div class="lpt all"><div class="lps rot" ${rotSty(n,'t')}><div class="s${i0===0?' on':''}">${body}</div>${lpSlides(n,NL,false,sz!=='s',i0-1)}</div></div>${lab(kind,labTxt)}`)}
+    return wrap('',`<div class="lpt all"><div class="lps rot" ${rotSty(n,'t')}><div class="s${i0===0?' on':''}">${body}</div>${lpSlides(n,NL,false,sz!=='s',i0-1)}</div></div>${lab(labK||kind,labTxt)}`)}
   const second=photo?`<div class="phf">${fitB(photo.b)}</div>`:aud?`<div><div class="twv">${bars(peaksOf(aud,sz==='l'?64:sz==='s'||sz==='t'?12:32),8)}</div></div>`:'';
   if(second&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     return wrap(' live',`<div class="lv" style="${liveSty(n)}"><div>${body}</div>${second}</div>${lab(photo||NL.length?kind:'voice',labTxt)}`)}
-  return wrap('',body+lab(n.kind||kind,labTxt));
+  return wrap('',body+lab(labK||n.kind||kind,labTxt));
 }
 /* shorten text until it fits the tile, so no line is ever cut in half */
 /* a list too long for its card turns into pages that slide up, slowly, one after another */
@@ -1829,10 +1832,38 @@ function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join('
    A woken note stays highlighted at the top until you open it. For a real alert while the app
    is closed, "Add to Calendar" hands the time to iOS Calendar (the service worker serves the .ics). */
 const REM_R=300;
+/* push: a tiny Cloudflare Worker (push/worker.js) keeps this phone's subscription and the coming timed reminders,
+   and sends each one when its minute comes, so the alert arrives with the app closed. Only for the home-screen app. */
+const PUSH='';
+const canPush=()=>!!PUSH&&STANDALONE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushOn=()=>canPush()&&Notification.permission==='granted';
+const devId=()=>{let d=null;try{d=localStorage.getItem('nn-dev')}catch(e){}if(!d){d=uid()+uid();try{localStorage.setItem('nn-dev',d)}catch(e){}}return d};
+const u64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushSub(){const reg=await navigator.serviceWorker.ready;let sb=await reg.pushManager.getSubscription();
+  if(!sb){let k=null;try{k=localStorage.getItem('nn-vk')}catch(e){}if(!k){k=(await (await fetch(PUSH+'/key')).json()).key;try{localStorage.setItem('nn-vk',k)}catch(e){}}
+    sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u64(k)})}return sb.toJSON()}
+const remBody=n=>{if(n.kind==='secret')return'';for(const b of n.blocks||[]){if(b.k==='text'&&(b.v||'').trim())return b.v.trim().split('\n')[0].slice(0,100);if(b.k==='check'&&b.items.length)return b.items.filter(i=>!i.d).map(i=>i.t).join(', ').slice(0,100)}return''};
+let pushBusy=false;
+async function syncPush(force){if(!pushOn()||pushBusy)return;
+  const rems=notes.filter(n=>n.rem&&n.rem.at&&n.rem.lat==null&&!n.rem.fired&&!n.deleted&&n.rem.at>Date.now()-60000)
+    .map(n=>({id:n.id,at:n.rem.at,title:n.kind==='secret'?t('secret'):(n.title||autoTitle(n)||t('remT')),body:remBody(n)})).sort((a,b)=>a.at-b.at);
+  const key=JSON.stringify(rems);let last=null;try{last=localStorage.getItem('nn-ps')}catch(e){}if(!force&&key===last)return;
+  pushBusy=true;try{const sub=await pushSub();const r=await fetch(PUSH+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:devId(),sub,rems})});
+    if(r.ok)try{localStorage.setItem('nn-ps',key)}catch(e){}}catch(e){}pushBusy=false}
+async function testPush(){try{const sub=await pushSub();const r=await (await fetch(PUSH+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:devId(),sub,body:t('remTestB')})})).json();if(!r.ok)toast(t('remPushErr'))}catch(e){toast(t('remPushErr'))}}
+/* a tapped notification opens its note */
+let openReq=null;try{openReq=new URLSearchParams(location.search).get('n');if(openReq)history.replaceState(null,'',location.pathname)}catch(e){}
+function openFromPush(id){const n=notes.find(x=>x.id===id&&!x.deleted);if(!n)return;if(n.rem&&n.rem.at&&n.rem.at<=Date.now()&&!n.rem.fired)fireRem(n,'t');activeId=n.id;render(n.id);openEditor(n)}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.open){if(ED)closeEditor();openFromPush(d.open)}});
 const isDue=n=>!!(n.rem&&n.rem.fired&&!n.rem.seen&&!n.deleted);
 const remOn=n=>!!(n.rem&&(n.rem.at||n.rem.lat!=null));
-function remLine(n){const r=n.rem||{},o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};const L=LANG==='tr'?'tr-TR':'en-US';
-  const a=[];if(r.at)a.push(new Date(r.at).toLocaleString(L,o));if(r.lat!=null)a.push(r.pn||t('remPlace'));return a.join(' · ')}
+const ALLDAY_H=9; /* an all-day reminder wakes the note at 09:00 that day */
+function remWhen(r,long){const L=LANG==='tr'?'tr-TR':'en-US',d=new Date(r.at),dk=x=>new Date(x).toDateString(),now=Date.now();
+  const day=dk(d)===dk(now)?t('today'):dk(d)===dk(now+864e5)?t('tomorrow'):d.toLocaleDateString(L,{day:'numeric',month:'short',...(long?{weekday:'short'}:{})});
+  return r.allDay?`${day} · ${t('allDay')}`:dk(d)===dk(now)&&!long?d.toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'}):`${day} ${d.toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'})}`}
+/* what the card and the tile show in place of the date */
+function remShort(n){const r=n.rem;if(!r)return'';if(r.at)return remWhen(r);if(r.lat!=null)return r.pn||t('remPlace');return''}
+function remLine(n){const r=n.rem||{};const a=[];if(r.at)a.push(remWhen(r,true));if(r.lat!=null)a.push(r.pn||t('remPlace'));return a.join(' · ')}
 function distM(a,b,c,d){const R=6371e3,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 let geoAt=0,geoBusy=false;
 function hereNow(max=60000){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('geo'));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),no,{enableHighAccuracy:false,maximumAge:max,timeout:12000})})}
@@ -1843,6 +1874,8 @@ async function checkRems(boot){if(document.hidden)return;const now=Date.now();le
   const wait=notes.filter(n=>n.rem&&!n.rem.fired&&!n.deleted&&n.rem.lat!=null&&(!n.rem.at||n.rem.at<=now));
   if(wait.length&&!geoBusy&&now-geoAt>90000){geoBusy=true;geoAt=now;
     try{const p=await hereNow();for(const n of wait)if(distM(p.lat,p.lon,n.rem.lat,n.rem.lon)<=(n.rem.r||REM_R)){fireRem(n,'p');c++}}catch(e){}geoBusy=false}
+  if(boot===true&&openReq){const id=openReq;openReq=null;openFromPush(id)}
+  syncPush();
   if(c||(boot===true&&notes.some(isDue))){sortN();const f=notes.find(n=>isDue(n)&&matchF(n));render(f?f.id:activeId);if(c)toast(c>1?t('remMany',{n:c}):t('remOne'))}}
 setInterval(checkRems,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkRems,600)});
@@ -1855,34 +1888,38 @@ function markDue(root){for(const el of root.querySelectorAll('.card,.tl')){const
 function icsOf(n){const r=n.rem,p=x=>String(x).padStart(2,'0'),z=d=>`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}00Z`;
   const e=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
   const body=(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='check'?b.items.map(i=>(i.d?'✓ ':'• ')+i.t).join('\n'):b.k==='quote'?b.v:'').filter(Boolean).join('\n').slice(0,900);
-  const s=new Date(r.at),en=new Date(r.at+15*60000),title=n.title||autoTitle(n)||t('remT');
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nonotake//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${n.id}-${r.at}@nonotake`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(s)}`,`DTEND:${z(en)}`,
+  const s=new Date(r.at),en=new Date(r.at+15*60000),dd=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`,title=n.title||autoTitle(n)||t('remT');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nonotake//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${n.id}-${r.at}@nonotake`,`DTSTAMP:${z(new Date())}`,...(r.allDay?[`DTSTART;VALUE=DATE:${dd(s)}`,`DTEND;VALUE=DATE:${dd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+1))}`]:[`DTSTART:${z(s)}`,`DTEND:${z(en)}`]),
     `SUMMARY:${e(title)}`,`DESCRIPTION:${e((n.kind==='secret'?'':body)+'\n\nnonotake')}`,`URL:${location.href.split('#')[0].split('?')[0]}`,r.lat!=null&&r.pn&&r.pn!==t('remHereN')?`LOCATION:${e(r.pn)}`:'',r.lat!=null?`GEO:${r.lat};${r.lon}`:'',
-    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(title)}`,'TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(title)}`,r.allDay?`TRIGGER:PT${ALLDAY_H}H`:'TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
 async function toCalendar(n){const ics=icsOf(n);
   /* same-origin address the service worker answers with text/calendar: Safari shows its "Add to Calendar" sheet */
   if(navigator.serviceWorker&&navigator.serviceWorker.controller){location.href='reminder.ics?d='+encodeURIComponent(ics);return}
   const f=new File([ics],'nonotake.ics',{type:'text/calendar'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='nonotake.ics';document.body.append(a);a.click();a.remove()}
-function remSheet(n,done){const r0=n.rem||{};let at=r0.at||null,pl=r0.lat!=null?{lat:r0.lat,lon:r0.lon,pn:r0.pn||''}:null;
+function remSheet(n,done){const r0=n.rem||{};let ad=!!r0.allDay,at=r0.at||null,pl=r0.lat!=null?{lat:r0.lat,lon:r0.lon,pn:r0.pn||''}:null;
   const loc=ts=>{const d=new Date(ts),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
   const def=()=>{const d=new Date(Date.now()+3600000);d.setMinutes(0,0,0);return d.getTime()};
   const own=n.type==='place'&&(n.meta||{}).lat!=null?{lat:n.meta.lat,lon:n.meta.lon,pn:n.title}:null;
   const s=sheet(`<h3>${ic('bell')} ${t('remT')}</h3>
     <p class="lab">${t('remAt')}</p><div class="rmr"><label class="rmt${at?' on':''}">${ic('cal')}<span id="rmtT"></span><input type="datetime-local" id="rmtI" value="${loc(at||def())}"></label><button type="button" class="rmx" data-x="t" aria-label="${t('remClear')}">${ic('x')}</button></div>
+    <div class="rmo"><button type="button" class="rmc" data-ad="1" aria-pressed="false">${ic('cal')}${t('allDay')}</button></div>
     <p class="lab">${t('remPlace')}</p><div class="rmr"><div class="rmt${pl?' on':''}" id="rmpB">${ic('place')}<span id="rmpT"></span></div><button type="button" class="rmx" data-x="p" aria-label="${t('remClear')}">${ic('x')}</button></div>
     <div class="rmo">${own?`<button type="button" class="rmc" data-p="own">${ic('place')}${t('remThis')}</button>`:''}<button type="button" class="rmc" data-p="here">${ic('near')}${t('remHere')}</button><button type="button" class="rmc" data-p="find">${ic('globe2')}${t('remFind')}</button></div>
     <div id="rmF" hidden><label class="msi"><input type="search" id="rmq" placeholder="${t('findPlace')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><div class="res" id="rmR"></div></div>
-    <p class="small rmh">${t('remHint')}</p>
+    <p class="small rmh">${t(pushOn()?'remHintP':'remHint')}</p>${PUSH?`<div class="rmn">${!STANDALONE?`<p class="small">${t('remNeedHome')}</p>`:!canPush()?'':Notification.permission==='denied'?`<p class="small">${t('remDenied')}</p>`:pushOn()?`<p class="small">${ic('bell')}${t('remPushOn')}</p><button type="button" class="rmc" data-test="1">${t('remTest')}</button>`:''}</div>`:''}
     <button type="button" class="lrow rmcal" data-cal="1">${ic('cal')}${t('remCal')}</button>
     <div class="two"><button class="sec" data-a="off">${t('remOff')}</button><button class="pri" data-a="ok">${t('remSave')}</button></div>`,'rmb');
   const tI=$('#rmtI',s);
-  const paint=()=>{$('#rmtT',s).textContent=at?new Date(at).toLocaleString(LANG==='tr'?'tr-TR':'en-US',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):t('remPickT');
+  const ymdOf=ts=>loc(ts).slice(0,10),fromIn=v=>{if(!v)return null;if(ad){const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d,ALLDAY_H).getTime()}return new Date(v).getTime()};
+  const setType=()=>{const cur=at||def();tI.type=ad?'date':'datetime-local';tI.value=ad?ymdOf(cur):loc(cur)};
+  const paint=()=>{$('#rmtT',s).textContent=at?remWhen({at,allDay:ad},true):t('remPickT');$('[data-ad]',s).setAttribute('aria-pressed',ad);
     $('.rmt',s).classList.toggle('on',!!at);$('#rmpB',s).classList.toggle('on',!!pl);$('#rmpT',s).textContent=pl?(pl.pn||t('remPlace')):t('remNoP');
-    $('[data-x="t"]',s).hidden=!at;$('[data-x="p"]',s).hidden=!pl;$('[data-cal]',s).hidden=!at;$('[data-a="off"]',s).hidden=!remOn(n)};
-  tI.addEventListener('change',()=>{const v=tI.value;at=v?new Date(v).getTime():null;paint()});
-  tI.addEventListener('input',()=>{const v=tI.value;if(v){at=new Date(v).getTime();paint()}});
+    $('[data-x="t"]',s).hidden=!at;$('[data-x="p"]',s).hidden=!pl;$('[data-cal]',s).hidden=!at||pushOn();$('[data-a="off"]',s).hidden=!remOn(n)};
+  tI.addEventListener('change',()=>{at=fromIn(tI.value);paint()});
+  tI.addEventListener('input',()=>{const v=fromIn(tI.value);if(v){at=v;paint()}});
+  if(ad)setType();
   const inp=$('#rmq',s),out=$('#rmR',s);let rows=[],tm=0,ctl=null,seq=0;clearable(inp);
   inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();if(q.length<2){out.innerHTML='';return}out.innerHTML=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;
     tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{rows=await findPlaces(q,ctl.signal);if(my!==seq)return;
@@ -1891,15 +1928,17 @@ function remSheet(n,done){const r0=n.rem||{};let at=r0.at||null,pl=r0.lat!=null?
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
   s.addEventListener('click',async e=>{let x;
     if((x=e.target.closest('#rmR .r'))){const r=rows[+x.dataset.i];if(r){pl={lat:r.lat,lon:r.lon,pn:r.title};$('#rmF',s).hidden=true;paint()}return}
+    if(e.target.closest('[data-ad]')){ad=!ad;if(at){const d=new Date(at);if(ad)d.setHours(ALLDAY_H,0,0,0);else{const h=new Date(def());d.setHours(h.getHours(),0,0,0)}at=d.getTime()}setType();paint();return}
     if((x=e.target.closest('[data-x]'))){if(x.dataset.x==='t')at=null;else pl=null;paint();return}
     if((x=e.target.closest('[data-p]'))){const k=x.dataset.p;
       if(k==='own'){pl={...own};paint();return}
       if(k==='find'){const f=$('#rmF',s);f.hidden=!f.hidden;if(!f.hidden)inp.focus();return}
       if(k==='here'){x.classList.add('busy');try{const p=await hereNow(0);pl={...p,pn:t('remHereN')};paint()}catch(err){toast(t('remNoGeo'))}x.classList.remove('busy');return}}
-    if(e.target.closest('[data-cal]')){if(at)toCalendar({...n,rem:{...(n.rem||{}),at,...(pl?{lat:pl.lat,lon:pl.lon,pn:pl.pn}:{})}});return}
-    if((x=e.target.closest('[data-a]'))){if(x.dataset.a==='off'){delete n.rem}
-      else{if(!at&&!pl){toast(t('remEmpty'));return}n.rem={r:REM_R};if(at)n.rem.at=at;if(pl)Object.assign(n.rem,{lat:pl.lat,lon:pl.lon,pn:pl.pn});}
-      save(n,true);closeSheet(s);done&&done();render(activeId);if(n.rem){toast(`${t('remSet')} · ${remLine(n)}`);setTimeout(checkRems,300)}}});
+    if(e.target.closest('[data-cal]')){if(at)toCalendar({...n,rem:{...(n.rem||{}),at,allDay:ad,...(pl?{lat:pl.lat,lon:pl.lon,pn:pl.pn}:{})}});return}
+    if(e.target.closest('[data-test]')){testPush();return}
+    if((x=e.target.closest('[data-a]'))){const perm=x.dataset.a==='ok'&&at&&canPush()&&Notification.permission==='default'?Notification.requestPermission():null;if(x.dataset.a==='off'){delete n.rem}
+      else{if(!at&&!pl){toast(t('remEmpty'));return}n.rem={r:REM_R};if(at){n.rem.at=at;if(ad)n.rem.allDay=true}if(pl)Object.assign(n.rem,{lat:pl.lat,lon:pl.lon,pn:pl.pn});}
+      save(n,true);closeSheet(s);done&&done();render(activeId);if(n.rem){toast(`${t('remSet')} · ${remLine(n)}`);setTimeout(checkRems,300)}if(perm)perm.then(()=>syncPush(true));else syncPush()}});
   paint()}
 /* ---------- secret notes: AES-GCM with a key made from a 6-digit PIN (PBKDF2); the PIN itself is never stored ---------- */
 const LK={get(){try{return JSON.parse(localStorage.getItem('nn-lock')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('nn-lock',JSON.stringify(v))}catch(e){}}};
