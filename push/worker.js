@@ -62,6 +62,19 @@ async function send(env, v, sub, msg) {
 const load = async env => (await env.NN.get('all', 'json')) || {};
 const store = (env, all) => env.NN.put('all', JSON.stringify(all));
 
+// a short record for /state: the last sends (time due, time sent, Apple's answer) and the last cron run
+async function log(env, res) {
+  const l = (await env.NN.get('log', 'json')) || [];
+  await env.NN.put('log', JSON.stringify(res.concat(l).slice(0, 20)));
+}
+const tr = t => t ? new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : null;
+async function state(env) {
+  const all = await load(env), now = Date.now(), beat = await env.NN.get('beat', 'json'), l = (await env.NN.get('log', 'json')) || [];
+  return { now: tr(now), lastCron: tr(beat), cronAgoMin: beat ? Math.round((now - beat) / 6e4) : null,
+    phones: Object.values(all).map(d => ({ waiting: (d.rems || []).map(r => ({ at: tr(r.at), claimed: tr(r.claim) })), sentCount: Object.keys(d.sent || {}).length })),
+    lastSends: l.map(x => ({ due: tr(x.at), sent: tr(x.sent), late_s: Math.round((x.sent - x.at) / 1000), apple: x.st })) };
+}
+
 function cors(req) {
   const o = req.headers.get('Origin') || '';
   return { 'Access-Control-Allow-Origin': ALLOW.includes(o) ? o : ALLOW[0], 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
@@ -80,18 +93,20 @@ async function due(env) {
   }
   if (!jobs.length) return;
   await store(env, all);
-  const v = await vapid(env), done = [], gone = new Set();
+  const v = await vapid(env), done = [], gone = new Set(), res = [];
   await Promise.all(jobs.map(async j => {
     if (!j.late) {
       const wait = j.r.at - Date.now();
       if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
       const st = await send(env, v, j.sub, { id: j.r.id, title: j.r.title, body: j.r.body }).catch(() => 0);
+      res.push({ at: j.r.at, sent: Date.now(), st });
       if (st === 404 || st === 410) { gone.add(j.dev); return; }
       if (!(st >= 200 && st < 300) && st !== 400 && st !== 413) return; // try again on the next run
     }
     done.push(j); // a reminder more than a day late is dropped quietly
   }));
   const fresh = await load(env), t = Date.now();
+  await log(env, res);
   for (const j of done) { const d = fresh[j.dev]; if (!d) continue; const k = j.r.id + '@' + j.r.at;
     d.rems = (d.rems || []).filter(r => r.id + '@' + r.at !== k); (d.sent = d.sent || {})[k] = t; }
   for (const dev of gone) delete fresh[dev];
@@ -103,6 +118,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (url.pathname === '/key') return json(req, { key: (await vapid(env)).pub });
+    if (url.pathname === '/state') return new Response(JSON.stringify(await state(env), null, 1), { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(req) } });
     if (req.method === 'POST' && (url.pathname === '/sync' || url.pathname === '/test')) {
       let x; try { x = await req.json(); } catch (e) { return json(req, { ok: false }, 400); }
       const dev = String(x.dev || '').slice(0, 40);
@@ -123,5 +139,9 @@ export default {
     return new Response('nonotake push', { headers: cors(req) });
   },
   // awaited here, not in waitUntil: waitUntil work is cut off 30 s after the event, the cron handler itself may run for minutes
-  async scheduled(ev, env, ctx) { await due(env); },
+  async scheduled(ev, env, ctx) {
+    // a heartbeat every 5 minutes, so /state shows the cron is alive (every minute would pass the free plan's 1000 writes a day)
+    if (new Date(ev.scheduledTime || Date.now()).getUTCMinutes() % 5 === 0) await env.NN.put('beat', JSON.stringify(Date.now()));
+    await due(env);
+  },
 };
