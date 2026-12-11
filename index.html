@@ -320,6 +320,11 @@ body.editing .app{visibility:hidden}
 .pkb button .i{width:19px;height:19px}
 .pkn{display:grid;gap:4px;min-height:64px}.pkn input{width:100%;background:rgba(255,255,255,.09);border:0;outline:none;border-radius:16px;padding:14px 18px;color:inherit;font:300 19px 'Inter Tight',sans-serif;-webkit-appearance:none;appearance:none}
 .pkn small{color:var(--mute);font-size:13.5px;padding:0 18px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpv{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 18px 36px -16px rgba(0,0,0,.6);animation:up .25s cubic-bezier(.2,.8,.2,1)}.mpv[hidden]{display:none}
+.mpv .map{aspect-ratio:auto;height:min(30vh,230px)}.mpv .gpin{pointer-events:none}.mpv .mapc{display:none}
+.mpv::after{content:'';position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(transparent,rgba(0,0,0,.62));pointer-events:none;z-index:3}
+.mpvt{position:absolute;left:16px;right:74px;bottom:14px;z-index:4;display:grid;gap:2px;text-shadow:0 1px 6px rgba(0,0,0,.5)}.mpvt b{font:400 19px/1.15 'Inter Tight',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpvt small{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpvok{position:absolute;right:12px;bottom:12px;z-index:5;width:50px;height:50px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);cursor:pointer}.mpvok .i{width:24px;height:24px;stroke-width:2.2}
 .maph .map{border-radius:16px;margin:4px 0 14px;max-width:340px;margin-left:auto;margin-right:auto;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
 button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
@@ -662,7 +667,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.23.0';
+const VERSION='1.23.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1747,16 +1752,21 @@ async function reverseGeo(lat,lon,sg){
   if(Date.now()-phDown>120000)try{const j=await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`,sg);const r=phMap(j);if(r.length)return r[0]}catch(e){if(e.name==='AbortError')throw e;phDown=Date.now()}
   const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=${nmLang()}&lat=${lat}&lon=${lon}`,sg);return j&&j.lat?nmMap(j):null}
 function openPlace(){
-  const s=sheet(`<h3>${t('findPlace')}</h3><label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('place')}</span></label><div class="res" id="msr"></div>`,'msb');
-  const inp=$('#msq',s),out=$('#msr',s);let ctl=null,tm=0,rows=[],seq=0;clearable(inp);inp.focus();
+  const s=sheet(`<h3>${t('findPlace')}</h3><label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('place')}</span></label><div class="mpv" id="mpv" hidden></div><div class="res" id="msr"></div>`,'msb');
+  const inp=$('#msq',s),out=$('#msr',s),pv=$('#mpv',s);let ctl=null,tm=0,rows=[],seq=0,sel=null;clearable(inp);inp.focus();
   const draw=st=>{const q=inp.value.trim();let h=`<button class="r" data-pk="1"><span class="th sq">${ic('mapP')}</span><span><b>${t('pickMap')}</b></span></button>`+(q?`<button class="r" data-m="1"><span class="th sq">${ic('place')}</span><span><b>${esc(t('noLoc',{q}))}</b></span></button>`:'');
     if(st==='busy')h+=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;else if(st==='err')h+=`<p class="hint">${t('offline')}</p>`;else if(st==='none')h+=`<p class="hint">${t('noRes')}</p>`;
-    h+=rows.map((r,i)=>`<button class="r" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join('');out.innerHTML=h};
-  inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();if(q.length<2){rows=[];draw();return}draw(rows.length?'':'busy');
+    h+=rows.map((r,i)=>`<button class="r${sel===r?' on':''}" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join('');out.innerHTML=h};
+  inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();show(null);if(q.length<2){rows=[];draw();return}draw(rows.length?'':'busy');
     tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{const r=await findPlaces(q,ctl.signal);if(my!==seq)return;rows=r;draw(r.length?'':'none')}catch(e){if(e.name==='AbortError'||my!==seq)return;rows=[];draw('err')}},350)});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
-  out.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;if(b.dataset.pk){const c=rows[0];closeSheet(s);openPicker(c?{lat:c.lat,lon:c.lon,z:16}:null);return}const r=b.dataset.m?{title:inp.value.trim(),addr:''}:rows[+b.dataset.i];if(!r||!r.title)return;closeSheet(s);
-    const n=newNote('place',{title:r.title,meta:{addr:r.addr||'',lat:r.lat??null,lon:r.lon??null,kind:r.kind||''}});addNote(n);toast(`${t('place')} · ${r.title}`)});
+  out.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;if(b.dataset.pk){const c=rows[0];closeSheet(s);openPicker(c?{lat:c.lat,lon:c.lon,z:16}:null);return}if(!b.dataset.m){const r=rows[+b.dataset.i];if(r){inp.blur();show(r);draw()}return}add({title:inp.value.trim(),addr:''})});
+  /* a tapped result shows on the map above the list; the list stays, so others can be looked at too; ✓ adds it */
+  function show(r){sel=r;if(!r){pv.hidden=true;pv.innerHTML='';return}
+    pv.innerHTML=`${mapHTML({meta:{lat:r.lat,lon:r.lon}})}<div class="mpvt"><b>${esc(r.title)}</b>${r.addr?`<small>${esc(r.addr)}</small>`:''}</div><button class="mpvok" type="button" aria-label="${t('add1')}">${ic('check')}</button>`;pv.hidden=false}
+  pv.addEventListener('click',e=>{if(e.target.closest('.mpvok')&&sel)add(sel)});
+  function add(r){if(!r||!r.title)return;closeSheet(s);
+    const n=newNote('place',{title:r.title,meta:{addr:r.addr||'',lat:r.lat??null,lon:r.lon??null,kind:r.kind||''}});addNote(n);toast(`${t('place')} · ${r.title}`)}
   draw()}
 /* pick a place by moving a map under a fixed pin; the name comes from the spot (reverse geocoding) and can be changed */
 function openPicker(at){
