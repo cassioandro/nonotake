@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v70';
+const V = 'nonotake-v71';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
@@ -28,6 +28,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Reminder → Calendar: the page asks for reminder.ics?d=<event>; answer it here as a calendar file so Safari offers "Add to Calendar".
+  if (url.origin === location.origin && url.pathname.endsWith('/reminder.ics')) {
+    e.respondWith(new Response(url.searchParams.get('d') || '', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="nonotake.ics"' } }));
+    return;
+  }
 
   // App files: network first (skipping the browser's 10-minute cache) so updates arrive at once; cache when offline.
   if (url.origin === location.origin) {

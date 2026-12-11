@@ -574,6 +574,33 @@ body.splash .app{opacity:0}
 .toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @keyframes dn{from{opacity:0;transform:translate(-50%,-6px)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+/* reminders */
+@keyframes duep{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 22px 2px rgba(255,255,255,.28),0 30px 50px -24px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 38px 8px rgba(255,255,255,.5),0 30px 50px -24px rgba(0,0,0,.6)}}
+.card.due,.tv:not(.edit) .tl.due{animation:duep 2.4s ease-in-out infinite}
+.tv.edit .tl.due{box-shadow:0 0 0 2px rgba(255,255,255,.95)}
+.still .card.due,.still .tl.due{animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 30px 5px rgba(255,255,255,.4)}
+.dueb{position:absolute;top:10px;left:10px;z-index:6;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border-radius:99px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.dueb .i{width:13px;height:13px}
+.tl .dueb{top:auto;bottom:6px;left:7px;height:22px;font-size:11.5px;padding:0 9px 0 7px}.tl.due .lb{visibility:hidden}
+.tl.s .dueb span,.tl.q1 .dueb span{display:none}.tl.s .dueb,.tl.q1 .dueb{padding:0 6px}
+.card .dueb{top:14px;left:14px}.chip.duec{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);color:#fff;font-weight:600}
+.foot .edr{display:flex;margin-top:2px}
+.edd.on{color:#fff}
+.rmb h3{display:flex;align-items:center;gap:9px}.rmb h3 .i{width:20px;height:20px}
+.rmb .lab{margin:12px 0 8px}
+.rmr{display:flex;align-items:center;gap:8px}
+.rmt{position:relative;flex:1;display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.09);color:var(--mute);font-size:16px;overflow:hidden}
+.rmt.on{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.rmt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmt .i{width:18px;height:18px;flex:none}
+.rmt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;-webkit-appearance:none;appearance:none}
+.rmx{flex:none;width:44px;height:44px;border-radius:99px;display:grid;place-items:center;background:rgba(255,255,255,.09)}.rmx .i{width:16px;height:16px}
+.rmo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.rmc{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.09);font-size:14px}.rmc .i{width:15px;height:15px}
+.rmc.busy{opacity:.5}
+.rmb #rmF{margin-top:10px}.rmb #rmF .res{max-height:34vh}
+.rmh{margin:14px 0 2px;line-height:1.45;font-size:12.5px}
+.rmcal{width:100%;margin:4px 0 10px}
 </style>
 </head>
 <body class="splash">
@@ -625,7 +652,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.21.0';
+const VERSION='1.22.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -679,13 +706,15 @@ const P={
   pen:'<path d="M14.5 5.5l4 4L8 20H4v-4z"/>',
   music:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
   track:'<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/><path d="M9 9l10-2"/>',
+  near:'<path d="M20 4L3.5 10.8l7 2.7 2.7 7z"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 21h4"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.2-.9z"/>'
 };
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
 
 /* ---------- language ---------- */
 const TX={
-en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
+en:{remind:'Remind me',remT:'Reminder',remAt:'When',remPlace:'Where',remThis:'This place',remHere:'Where I am',remHereN:'Here',remFind:'Find a place',remHint:'The note lights up at the top when its time comes or when you are within 300 m. Place reminders are checked while the app is open; for an alert with the app closed, add it to Calendar.',remCal:'Add to Calendar (alert)',remOff:'Remove',remSave:'Save',remPickT:'Pick a time',remNoP:'No place',remClear:'Clear',remNoGeo:'Location is off for nonotake',remEmpty:'Pick a time or a place',remSet:'Reminder set',remDue:'Now',remNear:'Nearby',remOne:'A reminder is due',remMany:'{n} reminders are due',search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, or something to read, watch or listen to.',emptyF:'Nothing matches.',all:'Everything',notes:'Notes',lists:'Lists',media:'Books & media',
  newT:'New',capture:'Capture',save2:'Save to remember',note:'Note',list:'Checklist',photo:'Photo',draw:'Drawing',voice:'Voice',
  book:'Book',series:'Series',movie:'Movie',doc:'Documentary',podcast:'Podcast',album:'Music',track:'Music',music:'Music',song:'Song',albumW:'Album',docW:'Documentary',spotify:'Find on Spotify',
  books:'Books',seriesP:'Series',movies:'Movies',docs:'Documentaries',podcasts:'Podcasts',albums:'Music',tracks2:'Music',
@@ -698,7 +727,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
  place:'Place',places:'Places',trashT:'Deleted',trashN:'In Deleted · removed for good after 30 days',restore2:'Restore',delForever:'Delete forever',delFQ:'Delete this note for good? This cannot be undone.',restored2:'Note restored',movedDel:'Moved to Deleted',left:'{n} left',allDone:'All done',motOn:'Motion on',motOff:'Motion off · swipe to browse',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
-tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
+tr:{remind:'Hatırlat',remT:'Hatırlatıcı',remAt:'Ne zaman',remPlace:'Nerede',remThis:'Bu yer',remHere:'Şu an buradayım',remHereN:'Burası',remFind:'Yer ara',remHint:'Zamanı gelince ya da 300 m yakına gelince not en üstte parlar. Yer hatırlatıcısı app açıkken kontrol edilir; app kapalıyken uyarı için Takvime ekle.',remCal:'Takvime ekle (uyarı)',remOff:'Kaldır',remSave:'Kaydet',remPickT:'Zaman seç',remNoP:'Yer yok',remClear:'Temizle',remNoGeo:'nonotake için konum kapalı',remEmpty:'Bir zaman ya da yer seç',remSet:'Hatırlatıcı kuruldu',remDue:'Şimdi',remNear:'Yakındasın',remOne:'Bir hatırlatıcının zamanı geldi',remMany:'{n} hatırlatıcının zamanı geldi',search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
  books:'Kitaplar',seriesP:'Diziler',movies:'Filmler',docs:'Belgeseller',podcasts:'Podcastler',albums:'Müzik',tracks2:'Müzik',
@@ -748,7 +777,7 @@ try{activeId=localStorage.getItem('nn-last')}catch(e){}
 const track=$('#track');
 const saveT=new Map();
 function save(n,now){n.updated=Date.now();clearTimeout(saveT.get(n.id));if(now)return dbPut(n);saveT.set(n.id,setTimeout(()=>dbPut(n),350))}
-function sortN(){notes.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.created||0))}
+function sortN(){notes.sort((a,b)=>(isDue(b)?1:0)-(isDue(a)?1:0)||(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.created||0))}
 function hasList(n){return(n.blocks||[]).some(b=>b.k==='check')}
 function since(d){const x=new Date();x.setHours(0,0,0,0);if(d===1){x.setDate(x.getDate()-((x.getDay()+6)%7))}else if(d===2)x.setDate(1);else if(d===3){x.setMonth(0,1)}return x.getTime()}
 function matchF(n){if(FL.k==='trash')return!!n.deleted;if(n.deleted)return false;if(FL.d&&(n.created||0)<since(FL.d))return false;return matchK(n)}
@@ -996,7 +1025,7 @@ function render(focus){
   if(VIEW==='tiles'){$('#stage').hidden=true;$('#tv').hidden=empty;if(empty){$('#tg').innerHTML='';tint(null);return}renderTiles();return}
   $('#tv').hidden=true;
   if(empty){active=-1;track.innerHTML='';tint(null);return}
-  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);requestAnimationFrame(()=>{pageCards(track);stillDots(track)});setTimeout(warmLinks,400);setTimeout(warmNoteLinks,600);
+  track.innerHTML=vis.map(cardHTML).join('');hydrate(track);markDue(track);requestAnimationFrame(()=>{pageCards(track);stillDots(track)});setTimeout(warmLinks,400);setTimeout(warmNoteLinks,600);
   let i=vis.findIndex(n=>n.id===(focus||activeId));if(i<0)i=clamp(active,0,vis.length-1);
   active=-1;sizeCards();center(i,false);
 }
@@ -1131,11 +1160,12 @@ function slideDirs(){const g=$('#tg');if(!g)return;const gr=g.getBoundingClientR
     el.classList.remove('dy','dl');if(wide)el.classList.add('dy');else if(r.left+r.width/2<mid-2)el.classList.add('dl')})}
 function dayKey(ts){const d=new Date(ts||0);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function dayName(ts){const d=new Date(ts||0),o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString(LANG==='tr'?'tr-TR':'en-US',o)}
-function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],pins=all.filter(n=>n.pin);
+function renderTiles(){const g=$('#tg');sizeTiles();const all=tileList(),sec=[],due=all.filter(isDue),pins=all.filter(n=>n.pin&&!isDue(n));
+  if(due.length)sec.push({h:`${ic('bell')}<span>${t('remDue')}</span>`,list:due});
   if(pins.length)sec.push({h:`${ic('focus')}<span>${t('hl')}</span>`,list:pins});
-  const rest=all.filter(n=>!n.pin).sort((a,b)=>dayKey(a.created)===dayKey(b.created)?(a.tp||0)-(b.tp||0):(b.created||0)-(a.created||0));
+  const rest=all.filter(n=>!n.pin&&!isDue(n)).sort((a,b)=>dayKey(a.created)===dayKey(b.created)?(a.tp||0)-(b.tp||0):(b.created||0)-(a.created||0));
   for(const n of rest){const k=dayKey(n.created),last=sec[sec.length-1];if(last&&last.k===k)last.list.push(n);else sec.push({k,h:`<span>${esc(dayName(n.created))}</span>`,list:[n]})}
-  g.innerHTML=sec.map(x=>`<section class="tsec"><div class="dh">${x.h}<i></i></div><div class="tg2">${x.list.map(tileHTML).join('')}</div></section>`).join('');hydrate(g);fitTiles(g);
+  g.innerHTML=sec.map(x=>`<section class="tsec"><div class="dh">${x.h}<i></i></div><div class="tg2">${x.list.map(tileHTML).join('')}</div></section>`).join('');hydrate(g);fitTiles(g);markDue(g);
   (async()=>{for(const n of vis)if(isMedia(n)&&hasCover(n.meta)&&!n.palTried)await findPalette(n);warmPreviews();warmLinks();warmNoteLinks()})();
   const cur=vis.find(n=>n.id===activeId)||vis[0];tint(cur);$('#cnt').textContent=''}
 new ResizeObserver(()=>{if(VIEW==='tiles'){sizeTiles();fitTiles($('#tg'))}}).observe($('#tv'));
@@ -1370,11 +1400,14 @@ async function openEditor(n,focus){
     <div class="eds"><div class="edi"><div id="edHead"></div><div id="edBlocks"></div><p class="foot" id="edFoot"></p></div></div>
     <div class="tbar"><button data-add="text" aria-label="${t('note')}">${ic('text')}</button><button data-add="check" aria-label="${t('list')}">${ic('list')}</button><button data-add="quote" aria-label="${t('quote')}">${ic('quote')}</button><button data-add="photo" aria-label="${t('photo')}">${ic('photo')}</button><button data-add="draw" aria-label="${t('draw')}">${ic('draw')}</button><button data-add="audio" aria-label="${t('voice')}">${ic('voice')}</button></div>`;
   document.body.append(w);document.body.classList.add('editing');ED={n,w};tint(n);
+  if(isDue(n)){n.rem.seen=Date.now();save(n,true)}
   renderHead();renderBlocks();
   /* the date is tappable: pick another day and the note moves there (time of day kept) */
   const ymd=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const footTxt=()=>t('created',{d:new Date(n.created).toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})});
-  $('#edFoot',w).innerHTML=`<label class="edd">${ic('cal')}<span>${esc(footTxt())}</span><i>${ic('pen')}</i><input type="date" value="${ymd(n.created)}" aria-label="${t('dateT')}"></label>`;
+  $('#edFoot',w).innerHTML=`<label class="edd">${ic('cal')}<span>${esc(footTxt())}</span><i>${ic('pen')}</i><input type="date" value="${ymd(n.created)}" aria-label="${t('dateT')}"></label><button type="button" class="edd edr${remOn(n)?' on':''}" data-rem="1">${ic('bell')}<span></span></button>`;
+  const remTxt=()=>{const b=$('.edr',w);b.classList.toggle('on',remOn(n));b.querySelector('span').textContent=remOn(n)?remLine(n):t('remind')};remTxt();
+  $('.edr',w).addEventListener('click',e=>{e.stopPropagation();remSheet(n,remTxt)});
   $('#edFoot input',w).addEventListener('change',e=>{const v=e.target.value;if(!v)return;const[y,mo,d]=v.split('-').map(Number),dt=new Date(n.created||Date.now());dt.setFullYear(y,mo-1,d);
     n.created=dt.getTime();n.tp=minTp()-1;save(n,true);$('#edFoot span',w).textContent=footTxt()});
   w.addEventListener('click',edClick);w.addEventListener('input',edInput);w.addEventListener('keydown',edKey);
@@ -1710,6 +1743,83 @@ function openMap(n){const m=n.meta||{},q=[n.title,m.addr].filter(Boolean).join('
   if(!STANDALONE){window.open(web,'_blank','noopener');return}
   /* Google Maps app if it is there, otherwise Apple Maps; never an empty browser sheet */
   tryApp(`comgooglemaps://?q=${encodeURIComponent(q||ll)}${ll?'&center='+ll+'&zoom=16':''}`,()=>{location.href=`maps://?q=${encodeURIComponent(n.title||q)}${ll?'&ll='+ll:''}`})}
+/* ---------- reminders: a note can wake up at a time, or when you are near a place ----------
+   No server: the check runs whenever the app is open (on start, on return, every 20 s).
+   A woken note stays highlighted at the top until you open it. For a real alert while the app
+   is closed, "Add to Calendar" hands the time to iOS Calendar (the service worker serves the .ics). */
+const REM_R=300;
+const isDue=n=>!!(n.rem&&n.rem.fired&&!n.rem.seen&&!n.deleted);
+const remOn=n=>!!(n.rem&&(n.rem.at||n.rem.lat!=null));
+function remLine(n){const r=n.rem||{},o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};const L=LANG==='tr'?'tr-TR':'en-US';
+  const a=[];if(r.at)a.push(new Date(r.at).toLocaleString(L,o));if(r.lat!=null)a.push(r.pn||t('remPlace'));return a.join(' · ')}
+function distM(a,b,c,d){const R=6371e3,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+let geoAt=0,geoBusy=false;
+function hereNow(max=60000){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('geo'));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),no,{enableHighAccuracy:false,maximumAge:max,timeout:12000})})}
+function fireRem(n,why){n.rem.fired=Date.now();n.rem.why=why;delete n.rem.seen;save(n,true)}
+async function checkRems(boot){if(document.hidden)return;const now=Date.now();let c=0;
+  for(const n of notes){const r=n.rem;if(!r||r.fired||n.deleted)continue;if(r.at&&r.at<=now&&r.lat==null){fireRem(n,'t');c++}}
+  /* place: only asks for the position when some note waits for a place (and its time, if any, has come) */
+  const wait=notes.filter(n=>n.rem&&!n.rem.fired&&!n.deleted&&n.rem.lat!=null&&(!n.rem.at||n.rem.at<=now));
+  if(wait.length&&!geoBusy&&now-geoAt>90000){geoBusy=true;geoAt=now;
+    try{const p=await hereNow();for(const n of wait)if(distM(p.lat,p.lon,n.rem.lat,n.rem.lon)<=(n.rem.r||REM_R)){fireRem(n,'p');c++}}catch(e){}geoBusy=false}
+  if(c||(boot===true&&notes.some(isDue))){sortN();const f=notes.find(n=>isDue(n)&&matchF(n));render(f?f.id:activeId);if(c)toast(c>1?t('remMany',{n:c}):t('remOne'))}}
+setInterval(checkRems,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkRems,600)});
+/* after render: woken notes get the glass ring and a "Now" / "Nearby" pill */
+function markDue(root){for(const el of root.querySelectorAll('.card,.tl')){const n=el.classList.contains('card')?vis[+el.dataset.i]:notes.find(x=>x.id===el.dataset.id);
+    el.classList.toggle('due',!!(n&&isDue(n)));const old=el.querySelector('.dueb');if(old)old.remove();
+    if(n&&isDue(n)){const h=`${ic('bell')}<span>${t(n.rem.why==='p'?'remNear':'remDue')}</span>`,ch=el.classList.contains('card')&&el.querySelector('.chip');
+      /* cards: the woken note's own chip becomes the bell pill; tiles: the pill takes the place of the bottom label */
+      if(ch){ch.classList.add('duec');ch.innerHTML=h}else{const b=document.createElement('span');b.className='dueb';b.innerHTML=h;el.append(b)}}}}
+function icsOf(n){const r=n.rem,p=x=>String(x).padStart(2,'0'),z=d=>`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}00Z`;
+  const e=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const body=(n.blocks||[]).map(b=>b.k==='text'?b.v:b.k==='check'?b.items.map(i=>(i.d?'✓ ':'• ')+i.t).join('\n'):b.k==='quote'?b.v:'').filter(Boolean).join('\n').slice(0,900);
+  const s=new Date(r.at),en=new Date(r.at+15*60000),title=n.title||autoTitle(n)||t('remT');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nonotake//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${n.id}-${r.at}@nonotake`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(s)}`,`DTEND:${z(en)}`,
+    `SUMMARY:${e(title)}`,`DESCRIPTION:${e((n.kind==='secret'?'':body)+'\n\nnonotake')}`,`URL:${location.href.split('#')[0].split('?')[0]}`,r.lat!=null&&r.pn&&r.pn!==t('remHereN')?`LOCATION:${e(r.pn)}`:'',r.lat!=null?`GEO:${r.lat};${r.lon}`:'',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(title)}`,'TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+async function toCalendar(n){const ics=icsOf(n);
+  /* same-origin address the service worker answers with text/calendar: Safari shows its "Add to Calendar" sheet */
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){location.href='reminder.ics?d='+encodeURIComponent(ics);return}
+  const f=new File([ics],'nonotake.ics',{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='nonotake.ics';document.body.append(a);a.click();a.remove()}
+function remSheet(n,done){const r0=n.rem||{};let at=r0.at||null,pl=r0.lat!=null?{lat:r0.lat,lon:r0.lon,pn:r0.pn||''}:null;
+  const loc=ts=>{const d=new Date(ts),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+  const def=()=>{const d=new Date(Date.now()+3600000);d.setMinutes(0,0,0);return d.getTime()};
+  const own=n.type==='place'&&(n.meta||{}).lat!=null?{lat:n.meta.lat,lon:n.meta.lon,pn:n.title}:null;
+  const s=sheet(`<h3>${ic('bell')} ${t('remT')}</h3>
+    <p class="lab">${t('remAt')}</p><div class="rmr"><label class="rmt${at?' on':''}">${ic('cal')}<span id="rmtT"></span><input type="datetime-local" id="rmtI" value="${loc(at||def())}"></label><button type="button" class="rmx" data-x="t" aria-label="${t('remClear')}">${ic('x')}</button></div>
+    <p class="lab">${t('remPlace')}</p><div class="rmr"><div class="rmt${pl?' on':''}" id="rmpB">${ic('place')}<span id="rmpT"></span></div><button type="button" class="rmx" data-x="p" aria-label="${t('remClear')}">${ic('x')}</button></div>
+    <div class="rmo">${own?`<button type="button" class="rmc" data-p="own">${ic('place')}${t('remThis')}</button>`:''}<button type="button" class="rmc" data-p="here">${ic('near')}${t('remHere')}</button><button type="button" class="rmc" data-p="find">${ic('globe2')}${t('remFind')}</button></div>
+    <div id="rmF" hidden><label class="msi"><input type="search" id="rmq" placeholder="${t('findPlace')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><div class="res" id="rmR"></div></div>
+    <p class="small rmh">${t('remHint')}</p>
+    <button type="button" class="lrow rmcal" data-cal="1">${ic('cal')}${t('remCal')}</button>
+    <div class="two"><button class="sec" data-a="off">${t('remOff')}</button><button class="pri" data-a="ok">${t('remSave')}</button></div>`,'rmb');
+  const tI=$('#rmtI',s);
+  const paint=()=>{$('#rmtT',s).textContent=at?new Date(at).toLocaleString(LANG==='tr'?'tr-TR':'en-US',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):t('remPickT');
+    $('.rmt',s).classList.toggle('on',!!at);$('#rmpB',s).classList.toggle('on',!!pl);$('#rmpT',s).textContent=pl?(pl.pn||t('remPlace')):t('remNoP');
+    $('[data-x="t"]',s).hidden=!at;$('[data-x="p"]',s).hidden=!pl;$('[data-cal]',s).hidden=!at;$('[data-a="off"]',s).hidden=!remOn(n)};
+  tI.addEventListener('change',()=>{const v=tI.value;at=v?new Date(v).getTime():null;paint()});
+  tI.addEventListener('input',()=>{const v=tI.value;if(v){at=new Date(v).getTime();paint()}});
+  const inp=$('#rmq',s),out=$('#rmR',s);let rows=[],tm=0,ctl=null,seq=0;clearable(inp);
+  inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();if(q.length<2){out.innerHTML='';return}out.innerHTML=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;
+    tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{rows=await photon(q,ctl.signal);if(my!==seq)return;
+      out.innerHTML=rows.length?rows.map((r,i)=>`<button class="r" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join(''):`<p class="hint">${t('noRes')}</p>`}
+      catch(e){if(e.name!=='AbortError'&&my===seq)out.innerHTML=`<p class="hint">${t('offline')}</p>`}},350)});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
+  s.addEventListener('click',async e=>{let x;
+    if((x=e.target.closest('#rmR .r'))){const r=rows[+x.dataset.i];if(r){pl={lat:r.lat,lon:r.lon,pn:r.title};$('#rmF',s).hidden=true;paint()}return}
+    if((x=e.target.closest('[data-x]'))){if(x.dataset.x==='t')at=null;else pl=null;paint();return}
+    if((x=e.target.closest('[data-p]'))){const k=x.dataset.p;
+      if(k==='own'){pl={...own};paint();return}
+      if(k==='find'){const f=$('#rmF',s);f.hidden=!f.hidden;if(!f.hidden)inp.focus();return}
+      if(k==='here'){x.classList.add('busy');try{const p=await hereNow(0);pl={...p,pn:t('remHereN')};paint()}catch(err){toast(t('remNoGeo'))}x.classList.remove('busy');return}}
+    if(e.target.closest('[data-cal]')){if(at)toCalendar({...n,rem:{...(n.rem||{}),at,...(pl?{lat:pl.lat,lon:pl.lon,pn:pl.pn}:{})}});return}
+    if((x=e.target.closest('[data-a]'))){if(x.dataset.a==='off'){delete n.rem}
+      else{if(!at&&!pl){toast(t('remEmpty'));return}n.rem={r:REM_R};if(at)n.rem.at=at;if(pl)Object.assign(n.rem,{lat:pl.lat,lon:pl.lon,pn:pl.pn});}
+      save(n,true);closeSheet(s);done&&done();render(activeId);if(n.rem){toast(`${t('remSet')} · ${remLine(n)}`);setTimeout(checkRems,300)}}});
+  paint()}
 /* ---------- secret notes: AES-GCM with a key made from a 6-digit PIN (PBKDF2); the PIN itself is never stored ---------- */
 const LK={get(){try{return JSON.parse(localStorage.getItem('nn-lock')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('nn-lock',JSON.stringify(v))}catch(e){}}};
 let KEY=null;
@@ -1937,7 +2047,7 @@ splash();
   notes.filter(n=>n.deleted&&Date.now()-n.deleted>30*864e5).forEach(n=>{notes=notes.filter(x=>x!==n);dbDel(n.id).catch(()=>{});(n.blocks||[]).forEach(b=>b.b&&blobDel(b.b).catch(()=>{}))});
   notes.forEach(n=>{if(!(n.title||'').trim()&&fillTitle(n))dbPut(n).catch(()=>{})});
   const miss=notes.filter(n=>typeof n.tp!=='number').sort((a,b)=>(a.created||0)-(b.created||0));let mt=minTp();miss.forEach(n=>{n.tp=--mt;dbPut(n).catch(()=>{})});
-  render();
+  render();setTimeout(()=>checkRems(true),2600);
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
