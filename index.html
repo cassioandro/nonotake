@@ -310,6 +310,16 @@ body.editing .app{visibility:hidden}
 .card.pl>.map{position:absolute;inset:0 0 auto;width:100%}
 .tl.plc .map{position:absolute;inset:0;aspect-ratio:auto}.tl.plc .lb{z-index:4;text-shadow:0 1px 6px rgba(0,0,0,.6)}.tl.plc::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none;z-index:2}
 .tl.q1.plc .gpin{transform:translate(-50%,-100%) scale(.75);transform-origin:50% 100%}.tl.plc .mapc{display:none}
+.pks{gap:12px}.pks .small{margin:-6px 0 0;color:var(--mute);font-size:14px}
+.mpk{position:relative;overflow:hidden;background:#e8e4dc;border-radius:18px;height:min(52vh,420px);touch-action:none;cursor:grab;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
+.mpk .pl{position:absolute;inset:0;transform-origin:50% 50%}.mpk .pl img{position:absolute;width:128px;height:128px;max-width:none;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
+.mpk .gpin{pointer-events:none;transition:transform .18s}.mpk.mv .gpin{transform:translate(-50%,-100%) translateY(-8px)}
+.mpk .pdot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(18,22,30,.55);z-index:2;pointer-events:none}
+.pkb{position:absolute;right:10px;top:10px;z-index:4;display:grid;gap:8px}
+.pkb button{width:42px;height:42px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(18,22,30,.5);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);cursor:pointer}
+.pkb button .i{width:19px;height:19px}
+.pkn{display:grid;gap:4px;min-height:64px}.pkn input{width:100%;background:rgba(255,255,255,.09);border:0;outline:none;border-radius:16px;padding:14px 18px;color:inherit;font:300 19px 'Inter Tight',sans-serif;-webkit-appearance:none;appearance:none}
+.pkn small{color:var(--mute);font-size:13.5px;padding:0 18px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .maph .map{border-radius:16px;margin:4px 0 14px;max-width:340px;margin-left:auto;margin-right:auto;box-shadow:0 18px 36px -16px rgba(0,0,0,.6)}
 button.lnk{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
@@ -625,7 +635,7 @@ body.splash .app{opacity:0}
 
 <script>
 'use strict';
-const VERSION='1.21.0';
+const VERSION='1.22.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -647,6 +657,7 @@ const P={
   album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/>',
   link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  zin:'<path d="M12 5v14M5 12h14"/>',zout:'<path d="M5 12h14"/>',loc:'<path d="M20 4L4 11l7 2 2 7z"/>',mapP:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   back:'<path d="M15 5l-7 7 7 7"/>',
   dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -697,7 +708,7 @@ en:{search:'Search notes',empty:'Nothing here yet. Tap + to add a note, a list, 
  recTap:'Tap to record',recOn:'Recording…',micNo:'The microphone is not available. Allow it in Settings › Safari (or the app) and try again.',recShort:'Too short, not saved.',
  lang:'Language',backup:'Back up all notes',restore:'Restore from a backup',restored:'{n} notes restored',badFile:'That file is not a Nonotake backup.',
  used:'{mb} MB used on this phone',about:'Nonotake keeps everything on this phone. Make a backup now and then.',full:'The phone storage is full.',photoErr:'Could not read that photo.',
- place:'Place',places:'Places',trashT:'Deleted',trashN:'In Deleted · removed for good after 30 days',restore2:'Restore',delForever:'Delete forever',delFQ:'Delete this note for good? This cannot be undone.',restored2:'Note restored',movedDel:'Moved to Deleted',left:'{n} left',allDone:'All done',motOn:'Motion on',motOff:'Motion off · swipe to browse',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
+ place:'Place',places:'Places',trashT:'Deleted',trashN:'In Deleted · removed for good after 30 days',restore2:'Restore',delForever:'Delete forever',delFQ:'Delete this note for good? This cannot be undone.',restored2:'Note restored',movedDel:'Moved to Deleted',left:'{n} left',allDone:'All done',motOn:'Motion on',motOff:'Motion off · swipe to browse',setAdd:'Add {n} as one card',add1:'Add',setPick:'Tap + to pick several',addMore:'Add more',kNote:'Note',idea:'Idea',prompt:'Prompt',secret:'Secret',ideas:'Ideas',prompts:'Prompts',secrets:'Secrets',locked:'Locked · tap to open',pinNew:'Choose a 6-digit PIN',pinAgain:'Confirm your PIN',pinAgainS:'Type the same 6 digits again to confirm.',pinDiffS:'The two PINs did not match. Choose a PIN again.',lockedT:'Locked',step:'Step {a} of 2',pinEnter:'Enter your PIN',pinWrong:'Wrong PIN',pinDiff:'The two PINs differ, try again',pinWarn:'Secret notes are encrypted on this phone with this PIN. If you forget it they cannot be opened.',pinChange:'Change secret PIN',pinOld:'Current PIN',pinDone:'PIN changed',secOnly:'Secret notes can hold text and lists only',copyP:'Copy',findPlace:'Find a place or address',openMaps:'Open in Maps',noLoc:'Add “{q}” without a map',pickMap:'Pick on the map',pickT:'Pick on the map',pickH:'Move the map so the pin sits on the place',pickAdd:'Add this place',pickName:'Name of the place',pickLook:'Finding the address…',myLoc:'My location',noGeo:'Location is not available',show:'Show',bgT:'Background',fluid:'Fluid',solidT:'Solid',autoC:'From notes',link:'Stash',stashP:'Stash',stashIn:'Paste a link from YouTube, Instagram, Pinterest or any site',stashGo:'Stash it',stashed:'Stashed',openIn:'Open in {s}',noLink:'That doesn’t look like a link.',hl:'On top',when:['All time','This week','This month','This year'],whenS:['All','Week','Month','Year'],done2:'Done',tilesV:'Tiles',cardsV:'Cards',szQ1:'Small square',szQ2:'Square',szQ4:'Large square',szS:'Small',szW:'Wide',szT:'Tall',szM:'Medium',szL:'Large',quote:'Quote',quotes:'Quotes',qText:'The quote…',qBy:'Who said it?',qSrc:'Where from? (book, film, talk…)',covers:'Covers',useCover:'Use this cover',usePhotoC:'Use a photo',rmCover:'Remove cover',current:'Current',lookC:'Looking for covers…',lookMore:'looking for more',noOther:'No other covers found.',noCovers:'No covers found. You can use a photo.',gen:['Queued','In progress','Done'],removed:'Removed',copied:'Copied',status:'Status',anyS:'Any',pinned:'Front',eps:'{n} episodes',tracks:'{n} tracks',seasons:'running',ended:'ended'},
 tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da okunacak, izlenecek, dinlenecek bir şey ekle.',emptyF:'Eşleşen not yok.',all:'Hepsi',notes:'Notlar',lists:'Listeler',media:'Kitap ve medya',
  newT:'Yeni',capture:'Yakala',save2:'Unutma diye kaydet',note:'Not',list:'Liste',photo:'Fotoğraf',draw:'Çizim',voice:'Ses kaydı',
  book:'Kitap',series:'Dizi',movie:'Film',doc:'Belgesel',podcast:'Podcast',album:'Müzik',track:'Müzik',music:'Müzik',song:'Şarkı',albumW:'Albüm',docW:'Belgesel',spotify:'Spotify’da bul',
@@ -710,7 +721,7 @@ tr:{search:'Notlarda ara',empty:'Henüz bir şey yok. + ile not, liste ya da oku
  recTap:'Kaydetmek için dokun',recOn:'Kaydediliyor…',micNo:'Mikrofon kullanılamıyor. Ayarlar’dan izin verip tekrar dene.',recShort:'Çok kısa, kaydedilmedi.',
  lang:'Dil',backup:'Tüm notları yedekle',restore:'Yedekten geri yükle',restored:'{n} not geri yüklendi',badFile:'Bu dosya bir Nonotake yedeği değil.',
  used:'Bu telefonda {mb} MB kullanılıyor',about:'Nonotake her şeyi bu telefonda saklar. Arada bir yedek al.',full:'Telefon hafızası dolu.',photoErr:'Fotoğraf okunamadı.',
- place:'Yer',places:'Yerler',trashT:'Silinenler',trashN:'Silinenlerde · 30 gün sonra tamamen silinir',restore2:'Geri getir',delForever:'Tamamen sil',delFQ:'Bu not tamamen silinsin mi? Geri alınamaz.',restored2:'Not geri geldi',movedDel:'Silinenlere taşındı',left:'{n} kaldı',allDone:'Hepsi tamam',motOn:'Hareket açık',motOff:'Hareket kapalı · kaydırarak gez',setAdd:'{n} tanesini tek kart yap',add1:'Ekle',setPick:'Birden çok seçmek için + işaretine dokun',addMore:'Daha ekle',kNote:'Not',idea:'Fikir',prompt:'Prompt',secret:'Gizli',ideas:'Fikirler',prompts:'Promptlar',secrets:'Gizliler',locked:'Kilitli · açmak için dokun',pinNew:'6 haneli bir PIN seç',pinAgain:'PIN’ini onayla',pinAgainS:'Onaylamak için aynı 6 rakamı tekrar yaz.',pinDiffS:'İki PIN aynı değildi. PIN’i yeniden seç.',lockedT:'Kilitlendi',step:'Adım {a} / 2',pinEnter:'PIN’ini gir',pinWrong:'Yanlış PIN',pinDiff:'İki PIN aynı değil, tekrar dene',pinWarn:'Gizli notlar bu telefonda bu PIN ile şifrelenir. PIN’i unutursan açılamazlar.',pinChange:'Gizli PIN’i değiştir',pinOld:'Şu anki PIN',pinDone:'PIN değişti',secOnly:'Gizli notlarda sadece yazı ve liste olabilir',copyP:'Kopyala',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Üstte',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
+ place:'Yer',places:'Yerler',trashT:'Silinenler',trashN:'Silinenlerde · 30 gün sonra tamamen silinir',restore2:'Geri getir',delForever:'Tamamen sil',delFQ:'Bu not tamamen silinsin mi? Geri alınamaz.',restored2:'Not geri geldi',movedDel:'Silinenlere taşındı',left:'{n} kaldı',allDone:'Hepsi tamam',motOn:'Hareket açık',motOff:'Hareket kapalı · kaydırarak gez',setAdd:'{n} tanesini tek kart yap',add1:'Ekle',setPick:'Birden çok seçmek için + işaretine dokun',addMore:'Daha ekle',kNote:'Not',idea:'Fikir',prompt:'Prompt',secret:'Gizli',ideas:'Fikirler',prompts:'Promptlar',secrets:'Gizliler',locked:'Kilitli · açmak için dokun',pinNew:'6 haneli bir PIN seç',pinAgain:'PIN’ini onayla',pinAgainS:'Onaylamak için aynı 6 rakamı tekrar yaz.',pinDiffS:'İki PIN aynı değildi. PIN’i yeniden seç.',lockedT:'Kilitlendi',step:'Adım {a} / 2',pinEnter:'PIN’ini gir',pinWrong:'Yanlış PIN',pinDiff:'İki PIN aynı değil, tekrar dene',pinWarn:'Gizli notlar bu telefonda bu PIN ile şifrelenir. PIN’i unutursan açılamazlar.',pinChange:'Gizli PIN’i değiştir',pinOld:'Şu anki PIN',pinDone:'PIN değişti',secOnly:'Gizli notlarda sadece yazı ve liste olabilir',copyP:'Kopyala',findPlace:'Bir yer ya da adres ara',openMaps:'Haritalarda aç',noLoc:'“{q}” haritasız ekle',pickMap:'Haritadan seç',pickT:'Haritadan seç',pickH:'İğne yerin üstüne gelene kadar haritayı kaydır',pickAdd:'Bu yeri ekle',pickName:'Yerin adı',pickLook:'Adres bulunuyor…',myLoc:'Konumum',noGeo:'Konum alınamadı',show:'Göster',bgT:'Arka plan',fluid:'Akışkan',solidT:'Düz',autoC:'Notlardan',link:'Stash',stashP:'Stash',stashIn:'YouTube, Instagram, Pinterest ya da herhangi bir siteden bağlantı yapıştır',stashGo:'Stash',stashed:'Kaydedildi',openIn:'{s} içinde aç',noLink:'Bu bir bağlantıya benzemiyor.',hl:'Üstte',when:['Tüm zamanlar','Bu hafta','Bu ay','Bu yıl'],whenS:['Hepsi','Hafta','Ay','Yıl'],done2:'Bitti',tilesV:'Karolar',cardsV:'Kartlar',szQ1:'Küçük kare',szQ2:'Kare',szQ4:'Büyük kare',szS:'Küçük',szW:'Geniş',szT:'Uzun',szM:'Orta',szL:'Büyük',quote:'Alıntı',quotes:'Alıntılar',qText:'Alıntı…',qBy:'Kim söylemiş?',qSrc:'Nereden? (kitap, film, konuşma…)',covers:'Kapaklar',useCover:'Bu kapağı kullan',usePhotoC:'Fotoğraf kullan',rmCover:'Kapağı kaldır',current:'Şimdiki',lookC:'Kapaklar aranıyor…',lookMore:'daha fazlası aranıyor',noOther:'Başka kapak bulunamadı.',noCovers:'Kapak bulunamadı. Fotoğraf kullanabilirsin.',gen:['Sırada','Devam','Bitti'],removed:'Kaldırıldı',copied:'Panoya kopyalandı',status:'Durum',anyS:'Hepsi',pinned:'Başta',eps:'{n} bölüm',tracks:'{n} şarkı',seasons:'devam ediyor',ended:'bitti'}};
 let LANG;try{LANG=localStorage.getItem('nn-lang')}catch(e){}
 if(LANG!=='tr'&&LANG!=='en')LANG=/^tr/i.test(navigator.language||'')?'tr':'en';
 const t=(k,v)=>{let s=(TX[LANG][k]!=null?TX[LANG][k]:TX.en[k]);if(typeof s==='string'&&v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -1233,7 +1244,7 @@ $('#flt').onclick=openFilter;
 function sheet(html,cls=''){const w=document.createElement('div');w.className='sh';w.innerHTML=`<div class="sb ${cls}" role="dialog"><div class="grab"></div>${html}</div>`;document.body.append(w);
   w.addEventListener('pointerdown',e=>{if(e.target===w){w.dataset.dn=1}});w.addEventListener('click',e=>{if(e.target===w&&w.dataset.dn)closeSheet(w)});
   let y0=null;const sb=w.firstElementChild;sb.addEventListener('touchstart',e=>{y0=sb.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
-  sb.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>110&&!e.target.closest('input,.res'))closeSheet(w);y0=null},{passive:true});
+  sb.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>110&&!e.target.closest('input,.res,.mpk'))closeSheet(w);y0=null},{passive:true});
   return w}
 function closeSheet(w){if(!w||!w.isConnected)return;w.dispatchEvent(new Event('close'));w.remove()}
 let toastT;
@@ -1682,22 +1693,82 @@ async function wiki(q,sg){const j=await getJSON('https://en.wikipedia.org/w/api.
     return{title:p.title.replace(/\s*\((?:[^)]*\b(?:film|movie|documentary|TV series|miniseries)\b[^)]*)\)\s*$/i,''),creator:by?by[1]:'',year:y?+y[0]:null,cover:p.thumbnail?p.thumbnail.source:'',thumb:p.thumbnail?p.thumbnail.source:'',summary:short(p.extract||''),genre:by?'':d.replace(/^\d{4}\s*/,''),desc:d,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),tag:y?'':d}})}
 function tvmap(s){const im=s.image||{};return{tvm:s.id,title:s.name,creator:(s.network&&s.network.name)||(s.webChannel&&s.webChannel.name)||'',year:yr(s.premiered),cover:httpsify(im.original||im.medium),thumb:httpsify(im.medium),summary:short(s.summary),genre:(s.genres||[])[0]||'',extra:s.status==='Ended'?t('ended'):s.status==='Running'?t('seasons'):'',url:s.url||''}}
 /* ---------- places: an address with a little map; the pin opens it in Maps ---------- */
-async function photon(q,sg){const j=await getJSON('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q),sg);
-  return(j.features||[]).map(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];const street=[p.street,p.housenumber].filter(Boolean).join(' ');
+/* Photon first; when it fails or finds nothing, Nominatim (both OpenStreetMap). Results lean towards the last places saved. */
+function nearHint(){for(let i=notes.length-1;i>=0;i--){const n=notes[i];if(n.type==='place'&&!n.deleted&&n.meta&&n.meta.lat!=null)return n.meta}return null}
+function phMap(j){return(j.features||[]).map(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];const street=[p.street,p.housenumber].filter(Boolean).join(' ');
     const addr=[p.name&&p.name!==street&&p.street?street:'',p.district,p.city||p.county,p.country].filter((x,i,a)=>x&&a.indexOf(x)===i&&x!==p.name).join(', ');
-    return{title:p.name||street||p.city||p.country||'',addr,lat:c[1],lon:c[0],kind:p.osm_value||''}}).filter(x=>x.title&&x.lat!=null)}
+    return{title:p.name||street||p.district||p.city||p.country||'',addr,lat:c[1],lon:c[0],kind:p.osm_value||''}}).filter(x=>x.title&&x.lat!=null)}
+async function photon(q,sg){const h=nearHint();const j=await getJSON('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q)+(h?`&lat=${(+h.lat).toFixed(3)}&lon=${(+h.lon).toFixed(3)}`:''),sg);return phMap(j)}
+function nmMap(r){const a=r.address||{},nm=r.name||(r.display_name||'').split(',')[0].trim(),street=[a.road,a.house_number].filter(Boolean).join(' ');
+  const addr=[street!==nm?street:'',a.suburb||a.neighbourhood||a.quarter,a.city||a.town||a.village||a.county||a.province,a.country].filter((x,i,arr)=>x&&arr.indexOf(x)===i&&x!==nm).join(', ');
+  return{title:nm||street,addr,lat:+r.lat,lon:+r.lon,kind:r.type||''}}
+const nmLang=()=>LANG==='tr'?'tr,en':'en';
+async function nomi(q,sg){const h=nearHint();const j=await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language='+nmLang()+'&q='+encodeURIComponent(q)+(h?`&viewbox=${h.lon-1},${h.lat+1},${h.lon+1},${h.lat-1}`:''),sg);
+  return(j||[]).map(nmMap).filter(x=>x.title&&!isNaN(x.lat))}
+let phDown=0;
+async function findPlaces(q,sg){let r=null,err=null;
+  if(Date.now()-phDown>120000){try{r=await photon(q,sg)}catch(e){if(e.name==='AbortError')throw e;err=e;phDown=Date.now()}}
+  if(r&&r.length)return r;
+  try{return await nomi(q,sg)}catch(e){if(e.name==='AbortError')throw e;if(r)return r;throw err||e}}
+async function reverseGeo(lat,lon,sg){
+  if(Date.now()-phDown>120000)try{const j=await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`,sg);const r=phMap(j);if(r.length)return r[0]}catch(e){if(e.name==='AbortError')throw e;phDown=Date.now()}
+  const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=${nmLang()}&lat=${lat}&lon=${lon}`,sg);return j&&j.lat?nmMap(j):null}
 function openPlace(){
   const s=sheet(`<h3>${t('findPlace')}</h3><label class="msi"><input type="search" id="msq" placeholder="${t('typing')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span style="width:40px;display:grid;place-items:center;color:var(--mute)">${ic('place')}</span></label><div class="res" id="msr"></div>`,'msb');
   const inp=$('#msq',s),out=$('#msr',s);let ctl=null,tm=0,rows=[],seq=0;clearable(inp);inp.focus();
-  const draw=st=>{const q=inp.value.trim();let h=q?`<button class="r" data-m="1"><span class="th sq">${ic('place')}</span><span><b>${esc(t('noLoc',{q}))}</b></span></button>`:'';
+  const draw=st=>{const q=inp.value.trim();let h=`<button class="r" data-pk="1"><span class="th sq">${ic('mapP')}</span><span><b>${t('pickMap')}</b></span></button>`+(q?`<button class="r" data-m="1"><span class="th sq">${ic('place')}</span><span><b>${esc(t('noLoc',{q}))}</b></span></button>`:'');
     if(st==='busy')h+=`<p class="hint"><span class="spin"></span>${t('searching')}</p>`;else if(st==='err')h+=`<p class="hint">${t('offline')}</p>`;else if(st==='none')h+=`<p class="hint">${t('noRes')}</p>`;
     h+=rows.map((r,i)=>`<button class="r" data-i="${i}"><span class="th sq">${ic('place')}</span><span><b>${esc(r.title)}</b><small>${esc(r.addr)}</small></span></button>`).join('');out.innerHTML=h};
   inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(ctl)ctl.abort();if(q.length<2){rows=[];draw();return}draw(rows.length?'':'busy');
-    tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{const r=await photon(q,ctl.signal);if(my!==seq)return;rows=r;draw(r.length?'':'none')}catch(e){if(e.name==='AbortError'||my!==seq)return;rows=[];draw('err')}},350)});
+    tm=setTimeout(async()=>{const my=++seq;ctl=new AbortController();try{const r=await findPlaces(q,ctl.signal);if(my!==seq)return;rows=r;draw(r.length?'':'none')}catch(e){if(e.name==='AbortError'||my!==seq)return;rows=[];draw('err')}},350)});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
-  out.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;const r=b.dataset.m?{title:inp.value.trim(),addr:''}:rows[+b.dataset.i];if(!r||!r.title)return;closeSheet(s);
+  out.addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;if(b.dataset.pk){const c=rows[0];closeSheet(s);openPicker(c?{lat:c.lat,lon:c.lon,z:16}:null);return}const r=b.dataset.m?{title:inp.value.trim(),addr:''}:rows[+b.dataset.i];if(!r||!r.title)return;closeSheet(s);
     const n=newNote('place',{title:r.title,meta:{addr:r.addr||'',lat:r.lat??null,lon:r.lon??null,kind:r.kind||''}});addNote(n);toast(`${t('place')} · ${r.title}`)});
   draw()}
+/* pick a place by moving a map under a fixed pin; the name comes from the spot (reverse geocoding) and can be changed */
+function openPicker(at){
+  const h0=nearHint(),st=at||(h0?{lat:+h0.lat,lon:+h0.lon,z:15}:{lat:41.0082,lon:28.9784,z:12});
+  const s=sheet(`<h3>${t('pickT')}</h3><p class="small">${t('pickH')}</p><div class="mpk" id="pk"><div class="pl"></div><span class="pdot"></span><span class="gpin"><span></span></span><div class="pkb"><button type="button" data-z="1" aria-label="+">${ic('zin')}</button><button type="button" data-z="-1" aria-label="−">${ic('zout')}</button><button type="button" data-loc="1" aria-label="${t('myLoc')}">${ic('loc')}</button></div><span class="mapc">© OpenStreetMap</span></div>
+    <div class="pkn"><input id="pkt" type="text" placeholder="${t('pickName')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><small id="pka"></small></div><button class="pri" id="pkGo">${t('pickAdd')}</button>`,'pks');
+  const box=$('#pk',s),lay=$('.pl',box),ti=$('#pkt',s),ad=$('#pka',s);
+  /* 256 px tiles drawn at 128 px, like the note maps: sharp on the phone's screen */
+  const TS=128,ZMIN=3,ZMAX=19;let z=st.z,cx=0,cy=0,touched=false,geo=null,rt=0,rc=null;const tiles=new Map();
+  const toW=(lat,lon,zz)=>{const N=2**zz*TS,lr=Math.max(-85,Math.min(85,lat))*Math.PI/180;return[(lon+180)/360*N,(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*N]};
+  const toLL=()=>{const N=2**z*TS;let lon=cx/N*360-180;lon=((lon+540)%360)-180;const lat=Math.atan(Math.sinh(Math.PI*(1-2*cy/N)))*180/Math.PI;return[lat,lon]};
+  const go=(lat,lon,zz)=>{z=zz;[cx,cy]=toW(lat,lon,z);draw()};
+  function draw(){const W=box.clientWidth,H=box.clientHeight,N=2**z,maxY=N*TS;cy=Math.max(0,Math.min(maxY,cy));
+    const x0=Math.floor((cx-W/2)/TS),x1=Math.floor((cx+W/2)/TS),y0=Math.max(0,Math.floor((cy-H/2)/TS)),y1=Math.min(N-1,Math.floor((cy+H/2)/TS)),keep=new Set();
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const k=z+'/'+tx+'/'+ty;keep.add(k);let im=tiles.get(k);
+      if(!im){im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{im.style.visibility='hidden'};im.src=`https://tile.openstreetmap.org/${z}/${((tx%N)+N)%N}/${ty}.png?pk`;tiles.set(k,im);lay.append(im)}
+      im.style.left=Math.round(tx*TS-cx+W/2)+'px';im.style.top=Math.round(ty*TS-cy+H/2)+'px'}
+    for(const[k,im]of tiles)if(!keep.has(k)){im.remove();tiles.delete(k)}}
+  const name=()=>{clearTimeout(rt);if(rc)rc.abort();ad.textContent=t('pickLook');rt=setTimeout(async()=>{rc=new AbortController();const[lat,lon]=toLL();
+    try{const r=await reverseGeo(lat.toFixed(6),lon.toFixed(6),rc.signal);if(!s.isConnected)return;geo=r?{...r,lat,lon}:{title:'',addr:'',lat,lon,kind:''};
+      if(!touched)ti.value=geo.title||'';ad.textContent=geo.addr||`${lat.toFixed(5)}, ${lon.toFixed(5)}`}
+    catch(e){if(e.name==='AbortError')return;geo={title:'',addr:'',lat,lon,kind:''};ad.textContent=`${lat.toFixed(5)}, ${lon.toFixed(5)}`}},650)};
+  ti.addEventListener('input',()=>{touched=!!ti.value.trim()});ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ti.blur()}});
+  const zoomBy=(dz)=>{const nz=Math.max(ZMIN,Math.min(ZMAX,z+dz));if(nz===z)return;const f=2**(nz-z);cx*=f;cy*=f;z=nz;draw();name()};
+  /* drag with one finger, pinch with two, double-tap to zoom in */
+  const P=new Map();let pinch=null,moved=false,lastTap=0;
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.pkb'))return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+    if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:1}}});
+  box.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;
+    if(P.size===1&&!pinch){const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)+Math.abs(dy)>2){moved=true;box.classList.add('mv')}cx-=dx;cy-=dy;p.x=e.clientX;p.y=e.clientY;draw();return}
+    p.x=e.clientX;p.y=e.clientY;if(pinch&&P.size>=2){const[a,b]=[...P.values()];pinch.s=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;lay.style.transform=`scale(${pinch.s})`;moved=true}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+    if(pinch){if(P.size<2){const dz=Math.round(Math.log2(pinch.s));lay.style.transform='';pinch=null;P.clear();box.classList.remove('mv');if(dz)zoomBy(dz);else name()}return}
+    box.classList.remove('mv');if(moved){name();return}
+    const now=Date.now();if(now-lastTap<320){lastTap=0;zoomBy(1)}else lastTap=now};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)},{passive:false});
+  $('.pkb',box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.z)zoomBy(+b.dataset.z);
+    else if(b.dataset.loc){if(!navigator.geolocation){toast(t('noGeo'));return}navigator.geolocation.getCurrentPosition(p=>{if(!s.isConnected)return;go(p.coords.latitude,p.coords.longitude,17);name()},()=>toast(t('noGeo')),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})}});
+  $('#pkGo',s).onclick=()=>{const[lat,lon]=toLL(),g=geo&&Math.abs(geo.lat-lat)<1e-6&&Math.abs(geo.lon-lon)<1e-6?geo:null;
+    const title=ti.value.trim()||(g&&g.title)||`${lat.toFixed(5)}, ${lon.toFixed(5)}`;closeSheet(s);
+    const n=newNote('place',{title,meta:{addr:g?g.addr||'':'',lat:+lat.toFixed(6),lon:+lon.toFixed(6),kind:g?g.kind||'':''}});addNote(n);toast(`${t('place')} · ${title}`)};
+  requestAnimationFrame(()=>{go(st.lat,st.lon,st.z);name()});
+  new ResizeObserver(()=>draw()).observe(box)}
 /* a square of map tiles centred on the place (OpenStreetMap data, CARTO tiles); the glass pin sits on the spot */
 function mapHTML(n,big=true){const m=n.meta||{};
   if(m.lat==null||m.lon==null)return`<div class="map none">${ic('place')}</div>`;
