@@ -1,5 +1,5 @@
 // Nonotake service worker: lets the app open offline.
-const V = 'nonotake-v71';
+const V = 'nonotake-v72';
 const RT = 'nonotake-fonts';
 const COV = 'nonotake-covers';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
@@ -61,7 +61,8 @@ self.addEventListener('fetch', e => {
 
   // Covers, posters and link previews (any picture from another site): once downloaded they stay on the phone.
   const isPic = req.destination === 'image' || COVER_HOST.test(url.hostname) || /(^|\.)archive\.org$/.test(url.hostname);
-  if (isPic && url.hostname !== 's.wordpress.com') {
+  // map tiles seen while picking a place (?pk) are not kept, so browsing the map never pushes covers out
+  if (isPic && url.hostname !== 's.wordpress.com' && !(url.hostname === 'tile.openstreetmap.org' && url.search === '?pk')) {
     e.respondWith(caches.open(COV).then(async c => {
       const hit = await c.match(req.url);
       if (hit) return hit;
